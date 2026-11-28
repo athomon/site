@@ -21,8 +21,9 @@
 <link rel="stylesheet" href="assets/css/site.css?v=390cfc09">
 <style>
 /* Abertura PROTEGER: uma camada por cima da página, que carrega normalmente por baixo. Só existe quando o script abaixo a cria. */
-.abertura { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0D0F12; cursor: pointer; transition: opacity .3s ease; }
+.abertura { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0D0F12; cursor: pointer; transition: opacity .9s cubic-bezier(.65, 0, .35, 1); }
 .abertura.is-saindo { opacity: 0; pointer-events: none; }
+.abertura.is-pulada { transition-duration: .3s; } /* quem pulou não espera: sai rápido */
 .abertura img { display: block; width: 100%; max-width: none; height: auto; max-height: 100vh; object-fit: contain; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 @media (max-aspect-ratio: 1/1) { .abertura img { width: 130%; } }
 .abertura button { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); height: 44px; padding: 0 20px; border: 1px solid #2A2E35; border-radius: 10px; background: #0D0F12; color: #F4F4F1; font: 500 13px/1 "Jost", system-ui, sans-serif; letter-spacing: .16em; text-indent: .16em; text-transform: uppercase; cursor: pointer; transition: border-color .2s; }
@@ -52,7 +53,7 @@ html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
   raiz.classList.add("abertura-on");
   if (tema) tema.content = "#0D0F12";
 
-  function sair() {
+  function sair(pulou) { /* no fim do filme, some devagar, para o escuro não virar claro de uma vez; pulada, some rápido */
     if (saiu) return;
     saiu = true;
     clearTimeout(fim); clearTimeout(limite);
@@ -61,13 +62,14 @@ html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
     removeEventListener("scroll", sair);
     raiz.classList.remove("abertura-on");
     if (tema) tema.content = corTema;
+    if (pulou) camada.classList.add("is-pulada");
     camada.classList.add("is-saindo");
-    setTimeout(function () { camada.remove(); }, 350);
+    setTimeout(function () { camada.remove(); }, pulou ? 350 : 950);
   }
-  function tecla(e) { if (e.key === "Escape") sair(); }
-  function foco(e) { if (!camada.contains(e.target)) sair(); }
+  function tecla(e) { if (e.key === "Escape") sair(true); }
+  function foco(e) { if (!camada.contains(e.target)) sair(true); }
   function tocar() {
-    filme.onload = function () { clearTimeout(limite); fim = setTimeout(sair, 2200); }; /* a logo entra aos 1,5 s; aos 2,5 s só resta a página */
+    filme.onload = function () { clearTimeout(limite); fim = setTimeout(sair, 2000); }; /* a logo entra aos 1,5 s; aos 2 s começa a sumir, devagar, e aos 2,9 s só resta a página */
     filme.onerror = sair;
     filme.src = "assets/abertura/proteger.svg";
     limite = setTimeout(sair, 1500); /* conexão lenta: se o filme não chegou em 1,5 s, segue para a página */
