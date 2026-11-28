@@ -19,6 +19,11 @@ Usados: ath-09.mp4 (cartão de vídeo na página FOX), ath-06.jpg e ath-20.jpg (
 Descartados: ath-03/ath-10 (tom alaranjado, fora da paleta), ath-08/ath-13 (quase preto, o fundo de órbitas faz esse papel),
 ath-12 (34 MB, pesado demais para fundo), ath-02 e ath-15 (o ath-09 já cobre a esfera; o ath-15 não fecha o loop).
 
+## Abertura
+A página inicial abre com a animação PROTEGER (`assets/abertura/proteger.svg`): o verbo em oito línguas, cada uma sobre uma pintura, e no fim a logo da Athomon. Dura 6 s, tem o botão Pular desde o início e sai também com Esc, clique, rolagem ou Tab.
+Toca uma vez por visita (sessionStorage) e só quando a visita começa pela página inicial; não toca com movimento reduzido. O estilo e o script ficam no próprio `index.html`, para a camada existir antes do primeiro quadro sem atrasar a página.
+O SVG sai do gerador `fox-protect-yourself-build.py` com `--variant athomon` (fora deste repositório); não editar à mão.
+
 ## Ver no PC
 Abrir o index.html direto funciona, mas as transições entre páginas só aparecem servido por http
 (GitHub Pages, ou `npx serve` / `python -m http.server` dentro da pasta).

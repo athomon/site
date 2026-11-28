@@ -19,8 +19,67 @@
 <link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=390cfc09">
+<style>
+/* Abertura PROTEGER: uma camada por cima da página, que carrega normalmente por baixo. Só existe quando o script abaixo a cria. */
+.abertura { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0D0F12; cursor: pointer; transition: opacity .45s ease; }
+.abertura.is-saindo { opacity: 0; pointer-events: none; }
+.abertura img { display: block; width: 100%; max-width: none; height: auto; max-height: 100vh; object-fit: contain; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+@media (max-aspect-ratio: 1/1) { .abertura img { width: 130%; } }
+.abertura button { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); height: 44px; padding: 0 20px; border: 1px solid #2A2E35; border-radius: 10px; background: #0D0F12; color: #F4F4F1; font: 500 13px/1 "Jost", system-ui, sans-serif; letter-spacing: .16em; text-indent: .16em; text-transform: uppercase; cursor: pointer; transition: border-color .2s; }
+.abertura button:hover { border-color: #F4F4F1; }
+.abertura button:focus-visible { outline: 2px solid #F4F4F1; outline-offset: 3px; }
+html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
+</style>
 </head>
 <body class="page-home">
+<script>
+/* Abertura PROTEGER (assets/abertura/proteger.svg): toca uma vez por visita, e só quando a visita começa por esta página.
+   Não toca com movimento reduzido. Não trava nada: a página carrega por baixo, e rolar, tabular, clicar ou Esc tiram a abertura. */
+(function () {
+  var d = document, raiz = d.documentElement, CHAVE = "athomon:abertura", visto = false;
+  try { visto = !!sessionStorage.getItem(CHAVE); sessionStorage.setItem(CHAVE, "1"); } catch (e) {}
+  var deDentro = d.referrer.indexOf(location.origin + "/") === 0; /* veio de outra página do site */
+  if (visto || deDentro || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var camada = d.createElement("div"), filme = new Image(), pular = d.createElement("button");
+  var tema = d.querySelector('meta[name="theme-color"]'), corTema = tema && tema.content;
+  var fim, limite, saiu = false;
+  camada.className = "abertura";
+  filme.alt = ""; filme.width = 1280; filme.height = 480;
+  pular.type = "button"; pular.textContent = "Pular"; pular.setAttribute("aria-label", "Pular a abertura");
+  camada.append(filme, pular);
+  d.body.prepend(camada);
+  raiz.classList.add("abertura-on");
+  if (tema) tema.content = "#0D0F12";
+
+  function sair() {
+    if (saiu) return;
+    saiu = true;
+    clearTimeout(fim); clearTimeout(limite);
+    d.removeEventListener("keydown", tecla);
+    d.removeEventListener("focusin", foco);
+    removeEventListener("scroll", sair);
+    raiz.classList.remove("abertura-on");
+    if (tema) tema.content = corTema;
+    camada.classList.add("is-saindo");
+    setTimeout(function () { camada.remove(); }, 500);
+  }
+  function tecla(e) { if (e.key === "Escape") sair(); }
+  function foco(e) { if (!camada.contains(e.target)) sair(); }
+  function tocar() {
+    filme.onload = function () { clearTimeout(limite); fim = setTimeout(sair, 5550); }; /* a logo entra aos 4,3 s; aos 6 s só resta a página */
+    filme.onerror = sair;
+    filme.src = "assets/abertura/proteger.svg";
+    limite = setTimeout(sair, 3000); /* conexão lenta: se o filme não chegou em 3 s, segue para a página */
+  }
+
+  camada.addEventListener("click", sair);
+  d.addEventListener("keydown", tecla);
+  d.addEventListener("focusin", foco);
+  addEventListener("scroll", sair, { passive: true });
+  if (d.hidden) d.addEventListener("visibilitychange", tocar, { once: true }); else tocar();
+})();
+</script>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header" data-tone="light">
   <div class="wrap">
