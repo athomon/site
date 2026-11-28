@@ -20,7 +20,7 @@ Descartados: ath-03/ath-10 (tom alaranjado, fora da paleta), ath-08/ath-13 (quas
 ath-12 (34 MB, pesado demais para fundo), ath-02 e ath-15 (o ath-09 já cobre a esfera; o ath-15 não fecha o loop).
 
 ## Abertura
-A página inicial abre com a animação PROTEGER (`assets/abertura/proteger.svg`): o verbo em oito línguas, cada uma sobre uma pintura, e no fim a logo da Athomon. Dura 6 s, tem o botão Pular desde o início e sai também com Esc, clique, rolagem ou Tab.
+A página inicial abre com a animação PROTEGER (`assets/abertura/proteger.svg`): o verbo em quatro línguas (português, inglês, francês e latim), cada uma sobre uma pintura, e no fim a logo da Athomon. Dura 2,5 s, tem o botão Pular desde o início e sai também com Esc, clique, rolagem ou Tab.
 Toca uma vez por visita (sessionStorage) e só quando a visita começa pela página inicial; não toca com movimento reduzido. O estilo e o script ficam no próprio `index.html`, para a camada existir antes do primeiro quadro sem atrasar a página.
 O SVG sai do gerador `fox-protect-yourself-build.py` com `--variant athomon` (fora deste repositório); não editar à mão.
 
