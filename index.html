@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="assets/css/site.css?v=390cfc09">
 <style>
 /* Abertura PROTEGER: uma camada por cima da página, que carrega normalmente por baixo. Só existe quando o script abaixo a cria. */
-.abertura { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0D0F12; cursor: pointer; transition: opacity .45s ease; }
+.abertura { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0D0F12; cursor: pointer; transition: opacity .3s ease; }
 .abertura.is-saindo { opacity: 0; pointer-events: none; }
 .abertura img { display: block; width: 100%; max-width: none; height: auto; max-height: 100vh; object-fit: contain; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 @media (max-aspect-ratio: 1/1) { .abertura img { width: 130%; } }
@@ -62,15 +62,15 @@ html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
     raiz.classList.remove("abertura-on");
     if (tema) tema.content = corTema;
     camada.classList.add("is-saindo");
-    setTimeout(function () { camada.remove(); }, 500);
+    setTimeout(function () { camada.remove(); }, 350);
   }
   function tecla(e) { if (e.key === "Escape") sair(); }
   function foco(e) { if (!camada.contains(e.target)) sair(); }
   function tocar() {
-    filme.onload = function () { clearTimeout(limite); fim = setTimeout(sair, 5550); }; /* a logo entra aos 4,3 s; aos 6 s só resta a página */
+    filme.onload = function () { clearTimeout(limite); fim = setTimeout(sair, 2200); }; /* a logo entra aos 1,5 s; aos 2,5 s só resta a página */
     filme.onerror = sair;
     filme.src = "assets/abertura/proteger.svg";
-    limite = setTimeout(sair, 3000); /* conexão lenta: se o filme não chegou em 3 s, segue para a página */
+    limite = setTimeout(sair, 1500); /* conexão lenta: se o filme não chegou em 1,5 s, segue para a página */
   }
 
   camada.addEventListener("click", sair);
