@@ -10,11 +10,14 @@
 <meta property="og:site_name" content="ATHOMON">
 <meta property="og:title" content="ATHOMON · Inteligência Superior">
 <meta property="og:description" content="A Athomon desenvolve assistentes de inteligência artificial que consultam dados, executam tarefas autorizadas e registram cada ação, integrados aos sistemas da empresa.">
-<meta property="og:image" content="https://athomon.com/assets/brand/og-image.png">
+<meta property="og:image" content="https://athomon.com/assets/brand/og-athomon-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="icon" href="assets/brand/icone-athomon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/icone-athomon.ico" sizes="any">
+<link rel="icon" href="assets/brand/icone-athomon-32x32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/icone-athomon-180x180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,6 +33,9 @@
 .abertura button:hover { border-color: #F4F4F1; }
 .abertura button:focus-visible { outline: 2px solid #F4F4F1; outline-offset: 3px; }
 html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
+/* Arte do topo: a Origem-Athomon (assets/origem). Mesma proporção da peça (8 por 3); os cantos arredondados são os do SVG. */
+.origem-art { display: block; width: 100%; aspect-ratio: 8 / 3; border-radius: 1.72% / 4.58%; overflow: hidden; background: #000; }
+.origem-art object, .origem-art video, .origem-art img { display: block; width: 100%; height: 100%; }
 </style>
 </head>
 <body class="page-home">
@@ -99,9 +105,25 @@ html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
       <div class="actions in d3"><a class="btn" href="fox.html">Conhecer a FOX</a><a class="btn btn--line" href="seguranca.html">Controles de segurança</a></div>
     </div>
     <figure class="instrument" aria-hidden="true">
-      <div class="instrument-svg" data-instrument></div>
+      <div class="origem-art">
+        <object data="assets/origem/origem-athomon.svg" type="image/svg+xml" tabindex="-1">
+          <video muted loop playsinline preload="none" width="1280" height="480" poster="assets/origem/origem-athomon-final.png">
+            <source src="assets/origem/origem-athomon.webm" type="video/webm">
+            <source src="assets/origem/origem-athomon.mp4" type="video/mp4">
+            <img src="assets/origem/origem-athomon-final.png" alt="" width="1280" height="480">
+          </video>
+        </object>
+      </div>
       <figcaption>Fig. 1 · Núcleo e órbita</figcaption>
     </figure>
+    <script>
+    /* Reserva da arte do topo: o SVG animado é o normal. Se ele não carregar, o vídeo toca no lugar dele (nunca com movimento reduzido); sem vídeo, aparece o PNG do quadro final. */
+    (function () {
+      var o = document.querySelector(".origem-art object"), v = o && o.querySelector("video");
+      if (!v) return;
+      o.addEventListener("error", function () { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(function () {}); });
+    })();
+    </script>
   </div>
   <div class="wrap">
     <dl class="facts" data-stagger>
