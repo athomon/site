@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https: http://localhost:*; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Demonstração · ATHOMON</title>
+<meta name="description" content="Teste um atendimento com inteligência artificial num chat como o do WhatsApp, com a Athomon ou com a Infomissoes.">
+<meta name="theme-color" content="#F4F4F1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="img/icone-athomon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icone-athomon-180x180.png">
+<link rel="preload" href="fontes/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="demo.css">
+<link rel="modulepreload" href="config.js">
+<link rel="modulepreload" href="empresas.js">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+
+<main id="entrada" class="entrada">
+  <a class="marca" href="https://athomon.com/" aria-label="ATHOMON, página inicial"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-h" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg></a>
+  <div class="entrada-corpo">
+    <header class="apresentacao">
+      <h1 id="titulo-entrada" tabindex="-1">Demonstração de atendimento com IA</h1>
+      <p>Um chat como o do WhatsApp, em que quem responde é uma IA. Escolha uma empresa para conversar. Não precisa de cadastro, e as ações são só simulação.</p>
+    </header>
+    <nav aria-label="Empresas">
+      <ul class="escolhas">
+        <li><a class="escolha" href="#athomon">
+          <span class="logo logo-athomon" aria-hidden="true"></span>
+          <strong>Athomon</strong>
+          <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a></li>
+        <li><a class="escolha" href="#infomissoes">
+          <span class="logo logo-infomissoes" aria-hidden="true"></span>
+          <strong>Infomissoes</strong>
+          <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a></li>
+      </ul>
+      <p class="miudo">Não mande dados pessoais no chat.</p>
+    </nav>
+  </div>
+  <noscript><p class="miudo">A demonstração precisa do JavaScript ligado no navegador.</p></noscript>
+</main>
+
+<main id="chat" class="chat" hidden>
+  <aside class="lado" aria-label="Sobre a demonstração">
+    <a class="marca" href="https://athomon.com/" aria-label="ATHOMON, página inicial"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-lado" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-lado)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg></a>
+    <div class="sobre">
+      <p id="sobre"></p>
+    </div>
+    <div class="acoes">
+      <a class="acao" href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Trocar de empresa</a>
+      <button class="acao" id="recomecar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg>Recomeçar</button>
+    </div>
+    <p class="faixa" id="faixa"></p>
+  </aside>
+
+  <section class="painel" aria-labelledby="nome">
+    <header class="topo">
+      <span class="avatar" id="avatar" aria-hidden="true"></span>
+      <div>
+        <h1 id="nome" tabindex="-1"></h1>
+        <p id="situacao" aria-hidden="true"></p>
+      </div>
+    </header>
+    <div id="conversas" class="conversas"></div>
+    <div id="verificacao" class="verificacao"><p>Confirme que você é uma pessoa para começar.</p></div>
+    <form id="compositor" class="compositor">
+      <div class="campo">
+        <label class="so-leitor" for="mensagem">Mensagem</label>
+        <textarea id="mensagem" rows="1" maxlength="500" placeholder="Mensagem" enterkeyhint="send" autocomplete="off" aria-describedby="contador"></textarea>
+        <span id="contador" class="contador"></span>
+      </div>
+      <button class="enviar" id="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.2 21 12 3.6 3.8l-.1 6.4L15 12 3.5 13.8z"/></svg></button>
+    </form>
+    <p id="anuncio" class="so-leitor" role="status"></p>
+  </section>
+</main>
+
+</body>
+</html>
