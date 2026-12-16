@@ -253,6 +253,8 @@ function atualizar() {
 const focar = () => (comTeclado.matches && !atual.encerrada ? $("mensagem") : $("nome")).focus({ preventScroll: true });
 
 function mostrarConversa(empresa) {
+  // Voltar a uma conversa não repete a entrada de cada balão.
+  for (const el of conversas[empresa]?.el.querySelectorAll(".nova") ?? []) el.classList.remove("nova");
   atual = conversas[empresa] ??= new Conversa(empresa);
   $("conversas").replaceChildren(atual.el);
   atual.el.scrollTop = atual.el.scrollHeight;
@@ -286,6 +288,7 @@ function desenharTela() {
 }
 
 async function trocarTela() {
+  $("entrada").classList.remove("abre"); // os cartões surgem só na chegada; na volta, quem anima é a troca de tela
   const trocar = () => {
     desenharTela();
     if (atual) focar();
@@ -324,6 +327,7 @@ $("mensagem").addEventListener("keydown", (ev) => {
 $("mensagem").addEventListener("input", atualizar);
 $("recomecar").addEventListener("click", recomecar);
 addEventListener("hashchange", trocarTela);
+addEventListener("touchstart", () => {}, { passive: true }); // sem isto, o Safari do iPhone não aplica :active no toque
 for (const e of ["online", "offline"]) addEventListener(e, atualizar);
 
 // O iPhone não encolhe a página com o teclado aberto: a altura vem do visualViewport.
