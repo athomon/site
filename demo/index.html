@@ -18,7 +18,7 @@
 </head>
 <body>
 
-<main id="entrada" class="entrada">
+<main id="entrada" class="entrada abre">
   <a class="marca" href="https://athomon.com/" aria-label="ATHOMON, página inicial"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-h" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg></a>
   <div class="entrada-corpo">
     <header class="apresentacao">
@@ -29,12 +29,12 @@
       <ul class="escolhas">
         <li><a class="escolha" href="#athomon">
           <span class="logo logo-athomon" aria-hidden="true"></span>
-          <strong>Athomon</strong>
+          <span class="nome-escolha"><strong>Athomon</strong><span class="descricao">Exemplo de atendimento ao cliente com IA</span></span>
           <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a></li>
         <li><a class="escolha" href="#infomissoes">
           <span class="logo logo-infomissoes" aria-hidden="true"></span>
-          <strong>Infomissoes</strong>
+          <span class="nome-escolha"><strong>Infomissoes</strong><span class="descricao">Exemplo de IA nos serviços internos</span></span>
           <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a></li>
       </ul>
@@ -42,6 +42,7 @@
     </nav>
   </div>
   <noscript><p class="miudo">A demonstração precisa do JavaScript ligado no navegador.</p></noscript>
+  <p class="assinatura"><img src="img/fox-simbolo-grafite.svg" alt="" width="16" height="16"><span lang="en">Powered by FOX</span></p>
 </main>
 
 <main id="chat" class="chat" hidden>
@@ -75,6 +76,7 @@
       </div>
       <button class="enviar" id="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.2 21 12 3.6 3.8l-.1 6.4L15 12 3.5 13.8z"/></svg></button>
     </form>
+    <p class="assinatura"><img src="img/fox-simbolo-grafite.svg" alt="" width="16" height="16"><span lang="en">Powered by FOX</span></p>
     <p id="anuncio" class="so-leitor" role="status"></p>
   </section>
 </main>

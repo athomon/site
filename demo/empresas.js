@@ -2,7 +2,7 @@
 export const EMPRESAS = {
   athomon: {
     nome: "Athomon",
-    sobre: "O atendimento responde sobre a Athomon: o que ela faz, como funciona e se integra com o seu sistema.",
+    sobre: "Pergunte o que a Athomon faz, como funciona o atendimento no WhatsApp e se ele integra com o seu sistema.",
     aviso: "Demonstração. Quem responde é uma IA.",
     saudacao: "Oi! Sou o assistente automático da Athomon. Respondo sobre o atendimento com IA e as automações. O que você quer saber?",
     sugestoes: [
@@ -15,7 +15,7 @@ export const EMPRESAS = {
   },
   infomissoes: {
     nome: "Infomissoes",
-    sobre: "O atendimento responde sobre o dia a dia de um provedor de internet: conexões, chamados e faturas, e simula ações como o lembrete de uma fatura.",
+    sobre: "Consulte clientes, conexões, chamados e faturas de um provedor de internet e peça ações simuladas, como o lembrete de uma fatura.",
     aviso: "Os clientes, chamados e faturas desta demonstração são fictícios.",
     saudacao: "Oi! Sou o assistente da Infomissoes. Consulto clientes, conexões, chamados e faturas, e simulo ações. O que você precisa?",
     sugestoes: [
