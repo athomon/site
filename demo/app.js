@@ -19,6 +19,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const MIN_DIGITANDO = 600; // resposta instantânea pisca na tela
 const PERTO_DO_LIMITE = 420;
 const MAX_LETRAS = 500;
+const PERTO_DO_FIM = 80; // em pixels: até aqui, a pessoa ainda acompanha a conversa
 /** Depois destes, mandar de novo hoje não adianta. */
 const ENCERRAM = new Set(["limite_mensagens", "limite_conversas", "teto"]);
 
@@ -67,6 +68,8 @@ class Conversa {
   ocupada = false;
   encerrada = false;
   ultimoLado = null;
+  /** A pessoa acompanha o fim da conversa? Só ela muda isso, rolando: se subiu para ler, nada a puxa de volta. */
+  noFim = true;
 
   constructor(empresa) {
     const { nome, saudacao, sugestoes } = EMPRESAS[empresa];
@@ -81,7 +84,27 @@ class Conversa {
       }));
     this.el = criar("div", { class: "conversa", tabindex: "0", role: "region", "aria-label": `Conversa com ${nome}` },
       criar("p", { class: "dia" }, "Hoje"), this.log, this.digitando, this.sugestoes);
+    this.vigiarRolagem();
     this.falar({ resposta: saudacao });
+  }
+
+  vigiarRolagem() {
+    const { el } = this;
+    let y = 0, topo = 0;
+    el.addEventListener("scroll", () => {
+      if (el.scrollHeight - el.clientHeight - el.scrollTop < PERTO_DO_FIM) this.noFim = true;
+      else if (el.scrollTop < y) this.noFim = false;
+      y = el.scrollTop;
+    }, { passive: true });
+    // A conversa muda de tamanho com o teclado, a barra do navegador e o que abre em volta dela.
+    // Quem está no fim continua no fim; quem lê no meio continua vendo a mesma mensagem no mesmo lugar.
+    new ResizeObserver(() => {
+      if (!el.clientHeight) return; // fora da tela
+      const agora = el.parentElement.offsetTop;
+      if (this.noFim) el.scrollTop = el.scrollHeight;
+      else if (agora !== topo) el.scrollTop += agora - topo;
+      topo = agora;
+    }).observe(el);
   }
 
   linha(lado, texto) {
@@ -116,7 +139,7 @@ class Conversa {
         opcao("cancelar", "Cancelar", "Não"), opcao("confirmar", "Confirmar", "Sim"));
       balao.append(this.confirmacao);
     }
-    this.descer();
+    this.acompanhar();
   }
 
   minha(texto) {
@@ -136,7 +159,7 @@ class Conversa {
     }
     this.ultimoLado = null;
     this.log.append(this.aviso);
-    this.descer();
+    this.acompanhar();
   }
 
   /** Tira da tela o que só valia até a próxima mensagem. */
@@ -147,7 +170,14 @@ class Conversa {
     this.confirmacao = this.aviso = null;
   }
 
+  /** Chegou coisa nova: desce só se a pessoa já estava no fim. */
+  acompanhar() {
+    if (this.noFim) this.descer();
+  }
+
+  /** Desce sempre: só para o que a própria pessoa acabou de fazer. */
   descer() {
+    this.noFim = true;
     this.el.scrollTo({ top: this.el.scrollHeight, behavior: semMovimento.matches ? "auto" : "smooth" });
   }
 }
@@ -207,7 +237,7 @@ async function mandar(c, texto, el = null) {
     digitar = setTimeout(() => {
       marcar(el, "lida");
       c.digitando.hidden = false;
-      c.descer();
+      c.acompanhar();
       atualizar();
     }, 450);
   });
@@ -257,6 +287,7 @@ function mostrarConversa(empresa) {
   for (const el of conversas[empresa]?.el.querySelectorAll(".nova") ?? []) el.classList.remove("nova");
   atual = conversas[empresa] ??= new Conversa(empresa);
   $("conversas").replaceChildren(atual.el);
+  atual.noFim = true;
   atual.el.scrollTop = atual.el.scrollHeight;
   atualizar();
 }
@@ -276,6 +307,7 @@ function desenharTela() {
   document.title = dados ? `${dados.nome} · Demonstração · ATHOMON` : "Demonstração · ATHOMON";
   if (!dados) {
     atual = null;
+    document.documentElement.style.removeProperty("--altura");
     return;
   }
   $("nome").textContent = dados.nome;
@@ -331,12 +363,13 @@ addEventListener("touchstart", () => {}, { passive: true }); // sem isto, o Safa
 for (const e of ["online", "offline"]) addEventListener(e, atualizar);
 
 // O iPhone não encolhe a página com o teclado aberto: a altura vem do visualViewport.
+// Só no chat, que ocupa a tela e não rola a página. Na entrada, o mesmo evento vem da barra de endereço que some
+// quando a pessoa rola: mexer na página ali a jogaria de volta ao topo.
 window.visualViewport?.addEventListener("resize", () => {
   const { height, scale } = window.visualViewport;
-  if (scale !== 1) return; // zoom da pessoa, não teclado
+  if (!atual || scale !== 1) return; // com outra escala, é zoom da pessoa, não teclado
   document.documentElement.style.setProperty("--altura", `${height}px`);
-  scrollTo(0, 0);
-  atual?.descer();
+  scrollTo(0, 0); // o iPhone empurra a página para cima ao abrir o teclado
 });
 
 desenharTela();

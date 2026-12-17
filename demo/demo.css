@@ -35,7 +35,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior-y: contain; } /* puxar para baixo no topo não recarrega a página, o que apagaria a conversa */
 body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 17px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
 p, h1, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
@@ -62,7 +62,7 @@ h1:focus-visible { outline: 0; } /* recebe o foco só para o leitor de tela */
 .avatar { width: 40px; height: 40px; border-radius: 50%; }
 
 /* ---------- Entrada ---------- */
-.entrada { min-height: var(--altura); padding: 24px var(--margem) 40px; display: flex; flex-direction: column; max-width: 1440px; margin-inline: auto; }
+.entrada { min-height: 100svh; padding: 24px var(--margem) 40px; display: flex; flex-direction: column; max-width: 1440px; margin-inline: auto; }
 .entrada-corpo { flex: 1; display: grid; gap: clamp(32px, 5vh, 72px); align-content: center; padding-block: 28px; }
 .apresentacao h1 { font-weight: 400; font-size: clamp(38px, 6vw, 84px); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
 .apresentacao p { font: 400 clamp(19px, 1.6vw, 23px)/1.45 var(--serif); color: var(--texto); margin-top: clamp(18px, 2.2vw, 28px); max-width: 32em; text-wrap: pretty; }
