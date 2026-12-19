@@ -22,7 +22,9 @@
 <link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function (c) { c.add("cena"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) c.add("quieta"); if ("onpagereveal" in window) c.add("vt"); })(document.documentElement.classList)</script>
-<link rel="stylesheet" href="assets/css/site.css?v=390cfc09">
+<link rel="stylesheet" href="assets/css/site.css?v=091e7e18">
+<link rel="stylesheet" href="assets/css/gravura.css?v=8bb89477">
+<link rel="stylesheet" href="assets/css/paginas.css?v=f5053c0e">
 <style>
 /* A primeira tela (assets/js/entrada.js). Sem JavaScript, fica a logo do arquivo, a ação e o texto, na ordem. Com ele, a classe "cena" liga a sequência; "quieta" é o movimento reduzido. */
 html { background: #0D0F12; }
@@ -51,21 +53,19 @@ html { background: #0D0F12; }
 .cena .fala { position: sticky; top: 0; height: 100vh; height: 100lvh; }
 .cena .fala-texto span { opacity: 0; }
 .cena:not(.com-frase) .frase, .cena:not(.com-texto) .apoio { content-visibility: hidden; }
-.cena .acao { opacity: 0; }
-.cena.partiu .acao { animation: acao-chega .45s .85s var(--ease-out) both; }
+.cena .entrada .acao { opacity: 0; }
+.cena.partiu .entrada .acao { animation: acao-chega .45s .85s var(--ease-out) both; }
 @keyframes acao-chega { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .quieta .palco { position: relative; height: 100%; }
 .quieta .entrada { height: auto; }
 .quieta .fala { position: relative; height: auto; }
-.quieta .acao, .quieta.partiu .acao { opacity: 1; animation: none; }
+.quieta .entrada .acao, .quieta.partiu .entrada .acao { opacity: 1; animation: none; }
 /* o menu por cima da cena: à vista desde o começo, sem vidro e sem fio; a marca dele espera a grande se desfazer */
 .page-home .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .page-home .site-header.is-solid[data-tone="dark"] { background: rgba(13, 15, 18, .94) url(assets/entrada/grao.png) 0 0 / 360px; border-bottom-color: transparent; }
 .cena .page-home .brand { opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
 .cena .page-home .com-marca .brand { opacity: 1; visibility: visible; }
 html:not(.vt) .page-home main { animation: none; }
-/* o que está abaixo só é montado quando se aproxima: a marca aparece antes */
-.page-home main > section:not(.entrada), .page-home .site-footer { content-visibility: auto; contain-intrinsic-size: auto 800px; }
 @media (max-width: 760px) {
   .nome { left: 16px; right: auto; top: calc(var(--header-h) + 8px); bottom: 24px; transform: none; aspect-ratio: 155 / 1591.4; }
   .nome img { position: absolute; left: 0; bottom: 0; width: calc(100svh - var(--header-h) - 32px); max-width: none; transform: rotate(-90deg); transform-origin: 0 100%; margin-left: calc((100svh - var(--header-h) - 32px) * .0974); }
@@ -73,7 +73,7 @@ html:not(.vt) .page-home main { animation: none; }
 }
 </style>
 </head>
-<body class="page-home">
+<body class="page-home noite">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="site-header" data-tone="dark">
   <div class="wrap">
@@ -95,60 +95,63 @@ html:not(.vt) .page-home main { animation: none; }
   </div></div>
 </section>
 
-<section class="band dark" aria-labelledby="band-t">
-  <div class="wrap band-grid">
-    <div>
-      <div class="fox-lockup"><span data-fox-mark="laranja" data-draw></span>FOX</div>
-      <p class="kicker">Para provedores de internet</p>
-      <h2 id="band-t" data-rise>Pedidos da equipe resolvidos direto no sistema de gestão.</h2>
-      <ul class="funcs" data-stagger><li>Situação financeira do assinante</li><li>Credenciais de conexão (PPPoE)</li><li>Limpeza de MAC</li><li>Sequência de reparo</li><li>Link de pagamento</li></ul>
-      <div class="actions"><a class="btn btn--light" href="fox.html">Ver detalhes</a></div>
-    </div>
-    <div class="band-media" data-media data-grow><video autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1">
-      <source src="assets/media/ath-09.mp4" type="video/mp4">
-      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_3Ltc2vMDJ8bPHdyRY86cGGXdeo0/hf_20261112_053314_6e5d01b0-52cd-4d08-a341-68efa203b016.mp4" type="video/mp4">
-    </video></div>
+<section class="sec ca-fox" aria-labelledby="fox-t">
+  <canvas aria-hidden="true"></canvas>
+  <div>
+    <p class="nome-p">FOX</p>
+    <p class="para">Para provedores de internet</p>
+    <h2 id="fox-t">Pedidos da equipe resolvidos direto no sistema de gestão.</h2>
+    <ul><li>Situação financeira do assinante</li><li>Credenciais de conexão (PPPoE)</li><li>Limpeza de MAC</li><li>Sequência de reparo</li><li>Link de pagamento</li></ul>
+    <a class="acao" href="fox.html">Ver detalhes</a>
   </div>
 </section>
 
-<section class="section" aria-labelledby="partner-t">
-  <div class="wrap partner" data-stagger>
-    <div><p class="label">Parceira direta</p><h2 id="partner-t">Info Missões</h2></div>
+<section class="ca-parceira" aria-labelledby="partner-t">
+  <div class="ca-fibra" aria-hidden="true"><canvas></canvas></div>
+  <div class="sec ca-info">
+    <div><p class="papel">Parceira direta</p><h2 id="partner-t">Info Missões</h2></div>
     <div>
-      <p>Provedor de internet por fibra óptica e primeiro parceiro da Athomon. Foi na operação da Info Missões que a FOX nasceu, e é lá que ela roda em produção, integrada ao sistema de gestão do provedor.</p>
+      <p class="conta">Provedor de internet por fibra óptica e primeiro parceiro da Athomon. Foi na operação da Info Missões que a FOX nasceu, e é lá que ela roda em produção, integrada ao sistema de gestão do provedor.</p>
       <dl><div><dt>Segmento</dt><dd>Internet por fibra óptica</dd></div><div><dt>Com a FOX desde</dt><dd>2026</dd></div><div><dt>Integração</dt><dd>IXC Soft</dd></div></dl>
     </div>
   </div>
 </section>
 
-<section class="section tight" aria-labelledby="log-t">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="log-t" data-rise>Registro</h2><p>Estado de cada entrega em novembro de 2026.</p></div>
-    <div class="log" data-stagger><a class="log-row" href="fox.html"><span class="state"><span class="dot full"></span>Em produção</span><span class="log-title">FOX no Telegram</span><span class="log-desc">Assistente da equipe da Info Missões: faturas, credenciais PPPoE, limpeza de MAC, sequência de reparo e link de pagamento.</span><span class="log-ch">Telegram</span></a><a class="log-row" href="fox.html"><span class="state"><span class="dot"></span>Em construção</span><span class="log-title">FOX no WhatsApp</span><span class="log-desc">Dois assistentes no mesmo sistema: direção (financeiro, técnicos, inadimplência) e plantão (pedidos dos técnicos).</span><span class="log-ch">WhatsApp</span></a><a class="log-row" href="fox.html"><span class="state"><span class="dot"></span>Em testes</span><span class="log-title">Painel de quedas</span><span class="log-desc">Detecção estatística de quedas recorrentes, anomalias de volume e risco de cancelamento.</span><span class="log-ch">Web</span></a><a class="log-row" href="fox.html"><span class="state"><span class="dot"></span>Em projeto</span><span class="log-title">Localizador de rompimento</span><span class="log-desc">Estimativa do ponto de rompimento da fibra a partir dos clientes que caíram.</span><span class="log-ch">Monitoramento</span></a></div>
+<section class="sec ca-registro" aria-labelledby="log-t">
+  <h2 id="log-t">Registro</h2><p class="sub">Estado de cada entrega em novembro de 2026.</p>
+  <div class="lista">
+    <a class="linha e1" href="fox.html"><span class="nome-l">FOX no Telegram</span><span class="desc">Assistente da equipe da Info Missões: faturas, credenciais PPPoE, limpeza de MAC, sequência de reparo e link de pagamento.<small>Telegram</small></span><span class="selo">Em produção</span></a>
+    <a class="linha e3" href="fox.html"><span class="nome-l">FOX no WhatsApp</span><span class="desc">Dois assistentes no mesmo sistema: direção (financeiro, técnicos, inadimplência) e plantão (pedidos dos técnicos).<small>WhatsApp</small></span><span class="selo promessa">Em construção</span></a>
+    <a class="linha e2" href="fox.html"><span class="nome-l">Painel de quedas</span><span class="desc">Detecção estatística de quedas recorrentes, anomalias de volume e risco de cancelamento.<small>Web</small></span><span class="selo meio">Em testes</span></a>
+    <a class="linha e4" href="fox.html"><span class="nome-l">Localizador de rompimento</span><span class="desc">Estimativa do ponto de rompimento da fibra a partir dos clientes que caíram.<small>Monitoramento</small></span><span class="selo nao">Em projeto</span></a>
   </div>
 </section>
 
-<section class="section tight" aria-labelledby="plates-t">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="plates-t" data-rise>Mais sobre a Athomon</h2></div>
-    <div class="plates" data-stagger><a class="plate" href="fox.html"><figure><div class="plate-img"><img src="assets/media/ath-21.jpg" data-fallback="https://d8j0ntlcm91z4.cloudfront.net/user_3Ltc2vMDJ8bPHdyRY86cGGXdeo0/hf_20261112_235222_d9765b86-56c0-4161-a56a-7967b03d1f3a.png" alt="Colagem em gravura antiga de engrenagens, polias e mecanismos de relógio." loading="lazy" decoding="async" width="2400" height="1340"></div><figcaption>Fig. 2</figcaption></figure><h3>FOX</h3><p>Funções em produção, roadmap e arquitetura.</p></a><a class="plate" href="seguranca.html"><figure><div class="plate-img"><img src="assets/media/ath-06.jpg" data-fallback="https://d8j0ntlcm91z4.cloudfront.net/user_3Ltc2vMDJ8bPHdyRY86cGGXdeo0/hf_20261112_063831_55369bb4-44fc-4969-8434-1ddefa40897b.png" alt="Colagem em gravura antiga de cartas celestes e diagramas de órbitas." loading="lazy" decoding="async" width="2400" height="1340"></div><figcaption>Fig. 3</figcaption></figure><h3>Segurança</h3><p>Como dados e ações são tratados.</p></a><a class="plate" href="o-nome.html"><figure><div class="plate-img"><img src="assets/media/ath-20.jpg" data-fallback="https://d8j0ntlcm91z4.cloudfront.net/user_3Ltc2vMDJ8bPHdyRY86cGGXdeo0/hf_20261112_235221_99760dc1-51d0-4c49-9a8e-3d33d204078f.png" alt="Colagem em gravura antiga de uma mão humana segurando um sistema de órbitas." loading="lazy" decoding="async" width="2400" height="1340"></div><figcaption>Fig. 4</figcaption></figure><h3>O nome</h3><p>ATOM + HOMO: origem do nome e do símbolo.</p></a></div>
-  </div>
+<section class="sec ca-mais" aria-labelledby="mais-t">
+  <h2 id="mais-t">Mais sobre a Athomon</h2>
+  <canvas aria-hidden="true"></canvas>
+  <ul>
+    <li><a href="fox.html"><b>FOX</b><span>Funções em produção, roadmap e arquitetura.</span></a></li>
+    <li><a href="seguranca.html"><b>Segurança</b><span>Como dados e ações são tratados.</span></a></li>
+    <li><a href="o-nome.html"><b>O nome</b><span>ATOM + HOMO: origem do nome e do símbolo.</span></a></li>
+    <li><a href="politica-de-agentes.html"><b>Política de agentes</b><span>Quanto mais um agente pode fazer, mais proteções ele precisa ter antes de ser ligado.</span></a></li>
+  </ul>
 </section>
 </main>
 <footer class="site-footer dark">
   <div class="wrap">
     <div class="foot-grid">
-      <div><h4>Missão</h4><p>A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, com permissão e registro de cada ação.</p></div>
-      <div><h4>Produto</h4><ul><li><a href="fox.html">FOX</a></li><li><a href="seguranca.html">Segurança</a></li></ul></div>
-      <div><h4>Empresa</h4><ul><li><a href="o-nome.html">O nome</a></li><li><a href="contato.html">Contato</a></li><li><a href="mailto:murilo@athomon.com">murilo@athomon.com</a></li></ul></div>
+      <div><h2>Missão</h2><p>A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, com permissão e registro de cada ação.</p></div>
+      <div><h2>Produto</h2><ul><li><a href="fox.html">FOX</a></li><li><a href="seguranca.html">Segurança</a></li><li><a href="politica-de-agentes.html">Política de agentes</a></li></ul></div>
+      <div><h2>Empresa</h2><ul><li><a href="o-nome.html">O nome</a></li><li><a href="contato.html">Contato</a></li><li><a href="mailto:murilo@athomon.com">murilo@athomon.com</a></li></ul></div>
     </div>
-    <div class="foot-mark" aria-hidden="true"><svg class="full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-f" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-f)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg></div>
+    <div class="foot-mark" aria-hidden="true"><svg class="full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><pattern id="favo" width="5.4" height="9.35" patternUnits="userSpaceOnUse"><g fill="currentColor"><circle cx="1.35" cy="2.34" r="1.85"/><circle cx="4.05" cy="7.01" r="1.85"/></g></pattern><mask id="gap-f" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask><mask id="marca-f" maskUnits="userSpaceOnUse" x="0" y="0" width="1592" height="155"><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="#fff" stroke-width="8" mask="url(#gap-f)"/><circle cx="60" cy="60" r="22" fill="#fff"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="#fff"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></mask></defs><rect width="1591.4" height="155" fill="url(#favo)" mask="url(#marca-f)"/></svg></div>
     <div class="legal"><span>&copy; <span id="year">2026</span> Athomon</span><span lang="en">Atom by atom.</span></div>
   </div>
 </footer>
-<script src="assets/js/entrada.js?v=1bf8128d" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
-<script src="assets/js/site.js?v=c924983e" defer></script>
-<script src="assets/js/motion.js?v=7bb6255c" defer></script>
-<script src="assets/js/fox.js?v=77e9936e" defer></script>
+<script src="assets/js/entrada.js?v=e1ea106c" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
+<script src="assets/js/site.js?v=aea04967" defer></script>
+<script src="assets/js/gravura.js?v=160ef4c9" defer></script>
+<script src="assets/js/casa-cena.js?v=ab8609b2" defer></script>
 </body>
 </html>
