@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção B · A gravura · ATHOMON</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D0F12">
+<link rel="icon" href="../../assets/brand/icone-athomon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comum.css">
+<style>
+/* Direção B, a gravura.
+   Composição: o símbolo inteiro vai de ponta a ponta. A inclinação do anel abre dois cantos: o nome e o lema ficam no de cima, à esquerda;
+   a ação, no de baixo, à direita. O meio é só da marca.
+   Formação: pontilhado de gravura, no lugar, átomo por átomo: seis de um em um, depois cada vez mais rápido.
+   Rolagem: a luz dá a volta. O dia passa pelo núcleo, a noite chega, e é dentro dela que o texto se lê. */
+.abre { position: relative; height: 100svh; min-height: 560px; }
+.topo .marca img { height: clamp(22px, 2.1vw, 32px); }
+.abre .lema { position: absolute; left: var(--margem); top: calc(var(--topo) + clamp(8px, 2vh, 22px)); font-size: clamp(44px, 5.2vw, 88px); line-height: .92; }
+.abre .lema span { display: block; }
+.fixo { position: absolute; left: 50%; top: 50%; width: 92vw; transform: translate(-50%, -50%); }
+.gl .fixo { visibility: hidden; }
+.abre .nome-cel { display: none; }
+/* a ação: a luz atravessa o botão na mesma inclinação do anel */
+.acao { position: absolute; right: var(--margem); bottom: clamp(28px, 6vh, 60px); padding: 0 24px; min-height: 54px; border: 1px solid var(--gelo); color: var(--gelo); background: linear-gradient(110deg, var(--gelo) 50%, var(--tinta) 50.2%) 100% 0 / 260% 100% no-repeat; transition: background-position .6s var(--sai), color .25s .08s; }
+.acao:hover, .acao:focus-visible { background-position: 0 0; color: var(--tinta); }
+.acao:active { transform: scale(.98); }
+.js .vao { height: 50svh; }
+.quem { position: relative; min-height: 100svh; display: grid; place-content: center; padding: var(--topo) var(--margem); text-align: center; }
+.quem > * { max-width: 560px; margin-inline: auto; }
+.quem .frase { font-size: clamp(23px, 2.1vw, 32px); }
+.quem .apoio { margin-top: 24px; max-width: 460px; }
+@media (max-width: 760px) {
+  .topo .marca img { height: 34px; }
+  .js .topo .marca { opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+  .js .topo.cheio .marca { opacity: 1; visibility: visible; }
+  .abre .nome-cel { display: block; position: absolute; left: var(--margem); top: calc(var(--topo) + 10px); width: calc(100vw - 2 * var(--margem)); height: auto; }
+  .abre .lema { font-size: 17.5vw; top: calc(var(--topo) + 66px); }
+  .acao { left: var(--margem); right: var(--margem); justify-content: center; }
+}
+</style>
+</head>
+<body>
+<header class="topo"><a class="marca" data-b href="../../index.html"><picture><source media="(max-width: 760px)" srcset="../../assets/brand/simbolo-branco.svg" width="960" height="500"><img src="../../assets/brand/logo-horizontal-branco.svg" width="205" height="20" alt="ATHOMON, página inicial"></picture></a>
+<nav aria-label="Principal"><a href="../../fox.html">FOX</a><a href="../../seguranca.html">Segurança</a><a href="../../o-nome.html">O nome</a><a href="../../contato.html">Contato</a></nav></header>
+<canvas class="materia" aria-hidden="true"></canvas>
+<canvas class="cena" aria-hidden="true"></canvas>
+<main>
+  <section class="abre">
+    <img class="nome-cel" src="../../assets/brand/logo-horizontal-branco.svg" width="1591" height="155" alt="ATHOMON">
+    <h1 class="lema" lang="en"><span>Atom</span><span>by atom.</span></h1>
+    <img class="fixo" src="../../assets/brand/simbolo-branco.svg" width="960" height="500" alt="Símbolo da Athomon">
+    <a class="acao" href="../../fox.html">Conhecer a FOX</a>
+  </section>
+  <div class="vao"></div>
+  <section class="quem">
+    <h2 class="frase">A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, com permissão e registro de cada ação.</h2>
+    <p class="apoio">O produto é a FOX. A FOX roda em produção na Info Missões, provedor de internet por fibra óptica e primeiro parceiro da Athomon.</p>
+  </section>
+</main>
+<script src="../comum.js"></script>
+<script>
+(() => {
+  "use strict";
+  const { TAU, INCL, semente, lim, suave, ruido, estrelas, reduz } = ATH;
+  ATH.grao();
+  const $ = (s) => document.querySelector(s), bg = $(".materia"), b = bg.getContext("2d"), cv = $(".cena");
+  const VS = `
+  attribute vec2 pos; attribute vec4 d; /* d: limiar do tom, vez de chegar, tamanho, peça (0 núcleo, 1 anel, 2 contorno do núcleo, 3 contorno do anel) */
+  attribute vec2 nr; /* a normal do anel, no plano */
+  uniform vec2 tela, centro; uniform float u, chegou, passo, dpr, noite; uniform vec3 luz; varying float a;
+  void main() {
+    float tom;
+    if (d.w < .5 || (d.w > 1.5 && d.w < 2.5)) {
+      vec2 n = pos / 22.; float r2 = min(dot(n, n), 1.); float z = sqrt(1. - r2);
+      float l = dot(vec3(n, z), luz);
+      tom = pow(smoothstep(-.16, .96, l), 1.15) * 1.02 + (.02 + .05 * r2 * r2) * (1. - noite);
+      if (d.w > 1.5) tom = max(tom * 1.4, .34);
+    } else {
+      float l = dot(vec3(nr * .85, sqrt(max(0., 1. - dot(nr, nr) * .72))), luz);
+      tom = .2 * (1. - noite * .4) + .8 * smoothstep(-.35, .95, l);
+      if (d.w > 2.5) tom = max(tom * 1.3, .4);
+    }
+    float k = smoothstep(0., .07, tom - d.x);
+    float nasce = clamp((chegou - d.y) / (1.5 + chegou * .09), 0., 1.); nasce = nasce * (2. - nasce);
+    float s = passo * d.z * k * nasce * (.74 + .34 * tom) * dpr;
+    vec2 q = centro + pos * u;
+    gl_Position = s < .25 ? vec4(2., 2., 0., 1.) : vec4(q.x / tela.x * 2. - 1., 1. - q.y / tela.y * 2., 0., 1.);
+    gl_PointSize = s + 1.; a = min(1., s * .8);
+  }`;
+  const FS = `precision mediump float; varying float a; void main() { float r = length(gl_PointCoord - .5); gl_FragColor = vec4(.957, .957, .945, 1.) * a * (1. - smoothstep(.33, .5, r)); }`;
+  const G = ATH.glsl(cv, VS, FS);
+  if (G) document.documentElement.classList.add("gl");
+
+  let W, H, D, pe, N = 0, u0, feito = "", buffers = [];
+  const ci = Math.cos(INCL), si = Math.sin(INCL);
+  /* distância com sinal ao traço do anel (elipse 46 x 14 inclinada), e a normal dele ali */
+  function anel(x, y) {
+    const px = x * ci + y * si, py = -x * si + y * ci; let t = Math.atan2(py / 14, px / 46);
+    for (let i = 0; i < 5; i++) { const c = Math.cos(t), s = Math.sin(t), ex = 46 * c - px, ey = 14 * s - py, f = ex * -46 * s + ey * 14 * c, g = 46 * 46 * s * s + 14 * 14 * c * c - ex * 46 * c - ey * 14 * s; t -= lim(f / (Math.abs(g) + 1e-6), -.3, .3); }
+    const c = Math.cos(t), s = Math.sin(t), ex = 46 * c, ey = 14 * s; let nx = c / 46, ny = s / 14; const m = Math.hypot(nx, ny); nx /= m; ny /= m;
+    return [(px - ex) * nx + (py - ey) * ny, nx * ci - ny * si, nx * si + ny * ci];
+  }
+  /* pontilhado: pontos que nunca se encostam, postos do mais espaçado ao mais junto; a ordem é o limiar do tom */
+  function pontilhar(alvo) {
+    const rnd = semente(20261219), P = [], cel = .5, gw = 200, gh = 110, grade = new Map();
+    const perto = (x, y, r) => { const i = Math.floor((x + 50) / cel), j = Math.floor((y + 27) / cel), q = Math.ceil(r / cel), r2 = r * r; for (let b = j - q; b <= j + q; b++) for (let a = i - q; a <= i + q; a++) { const l = grade.get(b * 1000 + a); if (l) for (const k of l) { const p = P[k], dx = p[0] - x, dy = p[1] - y; if (dx * dx + dy * dy < r2) return true; } } return false; };
+    const raioFim = Math.sqrt(2500 / alvo * .74);
+    for (let r = Math.max(1.25, raioFim); ; r = Math.max(raioFim, r * .8)) {
+      const n = Math.min(60000, Math.round(5200 / (r * r) * 2.2));
+      for (let i = 0; i < n; i++) {
+        const x = (rnd() - .5) * 96, y = (rnd() - .5) * 50, c = Math.hypot(x, y); let peca = -1, nx = 0, ny = 0;
+        if (c < 21.8) peca = 0; else if (c > 27.15) { const [f, ax, ay] = anel(x, y); if (Math.abs(f) < 3.85) { peca = 1; nx = ax * f / 4; ny = ay * f / 4; } }
+        if (peca < 0 || perto(x, y, r)) continue;
+        const k = Math.floor((y + 27) / cel) * 1000 + Math.floor((x + 50) / cel); (grade.get(k) || grade.set(k, []).get(k)).push(P.length); P.push([x, y, peca, nx, ny]);
+      }
+      if (r <= raioFim) break;
+    }
+    return P;
+  }
+  function montar() {
+    ({ W, H, d: D } = ATH.tela(bg)); pe = W <= 760;
+    u0 = pe ? (W - 22) / 95 : Math.min((W - 56) / 95, H * .0158);
+    chapa();
+    if (!G) return;
+    const alvo = pe ? 9000 : 21000, gl = G.gl;
+    if (feito !== alvo) {
+      feito = alvo; const P = pontilhar(alvo), rnd = semente(7), M = P.length, pos = [], d = [], nr = [];
+      P.forEach((p, i) => { pos.push(p[0], p[1]); d.push(i / M, 0, .84 + rnd() * .32, p[2]); nr.push(p[3], p[4]); });
+      /* os contornos: uma fileira miúda que segura a forma exata do arquivo */
+      const e = pe ? .42 : .27, beira = (x, y, t, nx = 0, ny = 0) => { pos.push(x, y); d.push(rnd() * .9, 0, .5 + rnd() * .16, t); nr.push(nx, ny); };
+      for (let s = 0; s < TAU * 21.85; s += e) beira(Math.cos(s / 21.85) * 21.85, Math.sin(s / 21.85) * 21.85, 2);
+      for (const f of [-3.88, 3.88]) for (let t = 0; t < TAU;) {
+        const c = Math.cos(t), s = Math.sin(t), m = Math.hypot(46 * s, 14 * c), nx = 14 * c / m, ny = 46 * s / m, x = 46 * c + nx * f, y = 14 * s + ny * f;
+        const X = x * ci - y * si, Y = x * si + y * ci; if (Math.hypot(X, Y) > 27.1) beira(X, Y, 3, (nx * ci - ny * si) * f / 4, (nx * si + ny * ci) * f / 4);
+        t += e / Math.max(6, m);
+      }
+      for (let s = 0; s < TAU * 27.12; s += e) { const x = Math.cos(s / 27.12) * 27.12, y = Math.sin(s / 27.12) * 27.12, [f, nx, ny] = anel(x, y); if (Math.abs(f) < 3.9) beira(x, y, 3, nx * f / 4, ny * f / 4); }
+      N = d.length / 4;
+      const o = Array.from({ length: N }, (_, i) => i); for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+      /* os seis primeiros, à vista e longe um do outro, na luz */
+      const ini = [[-9, -10], [34, -15], [-38, 13], [3, -15], [-14, 3], [41, -10]].map(([x, y]) => { let m = 0, q = 1e9; for (let i = 0; i < M; i++) { const v = Math.hypot(pos[i * 2] - x, pos[i * 2 + 1] - y) + d[i * 4] * 30; if (v < q) { q = v; m = i; } } return m; });
+      ini.forEach((i, v) => { const j = o.indexOf(v); [o[i], o[j]] = [o[j], o[i]]; });
+      for (let i = 0; i < N; i++) d[i * 4 + 1] = o[i];
+      buffers.forEach((x) => gl.deleteBuffer(x));
+      buffers = [G.atrib("pos", new Float32Array(pos), 2), G.atrib("d", new Float32Array(d), 4), G.atrib("nr", new Float32Array(nr), 2)].filter(Boolean);
+    }
+    cv.width = bg.width; cv.height = bg.height; gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(G.u("tela"), W, H); gl.uniform1f(G.u("dpr"), D); gl.uniform2f(G.u("centro"), W / 2, H * .5);
+  }
+
+  /* a chapa: hachura fina na inclinação do anel, com falhas de tinta em manchas; nada passa por cima do símbolo */
+  const CEU = [[.36, .1, 1.5, .7], [.62, .16, 1.1, .5], [.94, .46, 1.7, .75], [.05, .47, 1.1, .5], [.24, .9, 1.7, .7], [.55, .94, 1.1, .5], [.71, .83, 1.4, .6]];
+  function chapa() {
+    b.setTransform(D, 0, 0, D, 0, 0); b.clearRect(0, 0, W, H);
+    const niv = [new Path2D(), new Path2D(), new Path2D()], L = Math.hypot(W, H) / 2 + 20, esp = pe ? 8 : 9, mx = W / 2, my = H / 2;
+    for (let q = -L, i = 0; q < L; q += esp, i++) {
+      let ant = null;
+      for (let s = -L; s < L; s += 9) {
+        const tr = (ruido(s * .03, i * 5.3) - .5) * 2.2, x = mx + s * ci - (q + tr) * si, y = my + s * si + (q + tr) * ci;
+        const dentro = x > -10 && x < W + 10 && y > -10 && y < H + 10;
+        if (dentro && ant) {
+          const man = ruido(x * .0042 + 3, y * .0075 + 8) * .7 + ruido(x * .015, y * .02 + 40) * .3, fio = ruido(s * .02, i * 9.1);
+          /* mais forte longe dos dois cantos de texto: sobre a diagonal que sobe */
+          const dia = 1 - lim(Math.abs((x / W - .5) + (y / H - .5)) * 1.25), k = man * .62 + fio * .3 + dia * .2;
+          const lv = k < .52 ? -1 : k < .6 ? 0 : k < .69 ? 1 : 2;
+          if (lv >= 0) { niv[lv].moveTo(ant[0], ant[1]); niv[lv].lineTo(x, y); }
+        }
+        ant = [x, y];
+      }
+    }
+    b.strokeStyle = "#9AA0A8"; b.lineWidth = 1; [.11, .2, .31].forEach((a, i) => { b.globalAlpha = a; b.stroke(niv[i]); }); b.globalAlpha = 1;
+    estrelas(b, CEU, W, H);
+    /* o vão em volta da marca */
+    b.save(); b.globalCompositeOperation = "destination-out"; b.translate(mx, my); b.scale(u0, u0);
+    b.beginPath(); b.arc(0, 0, 25, 0, TAU); b.fill(); b.lineWidth = 12; b.beginPath(); b.ellipse(0, 0, 46, 14, INCL, 0, TAU); b.stroke(); b.restore();
+  }
+
+  const CHEGA = [.3, .62, .9, 1.14, 1.34, 1.5];
+  const chegaram = (t) => { if (t < 1.5) { let q = 0; while (q < 6 && t >= CHEGA[q]) q++; return q === 0 ? 0 : q - 1 + lim((t - CHEGA[q - 1]) / .18) * 1.5; } return 7 * Math.exp((t - 1.5) * Math.log(N * 1.5 / 7) / 2.3); };
+  let ini = 0, ped = 0, vez = 0, syAnt = -1;
+  function quadro(agora) {
+    ped = 0; if (document.hidden) return;
+    const t = reduz ? 99 : (agora - ini) / 1000, sy = scrollY, fim = Math.max(1, document.documentElement.scrollHeight - H);
+    /* pronta e sem rolagem, a luz anda tão devagar que basta redesenhar um quadro sim, um não */
+    if (!reduz && t > 5 && sy === syAnt && (vez ^= 1)) { pedir(); return; }
+    syAnt = sy;
+    let p = lim(sy / fim); if (reduz) p = p > .5 ? 1 : 0;
+    const cresce = suave((p - .12) / .8), Rf = pe ? H * .385 : Math.min(H * .455, W * .36), u = u0 * Math.pow(Rf / 22 / u0, cresce);
+    bg.style.opacity = suave(t / 1.4) * (1 - suave(p / .6)); bg.style.transform = `scale(${u / u0})`;
+    if (G) {
+      const gl = G.gl, n = chegaram(t);
+      /* a luz: começa de frente, no alto à esquerda; a rolagem a leva para cheia e depois para trás da marca */
+      const f = (reduz ? 0 : Math.sin(t * .45) * .05) - .78 + p * 1.0 + suave((p - .22) / .66) * 2.34, eixo = -.62;
+      const lx = Math.sin(f) * Math.cos(eixo + .9), ly = Math.sin(f) * Math.sin(eixo + 1.25), lz = Math.cos(f), m = Math.hypot(lx, ly, lz);
+      gl.uniform3f(G.u("luz"), lx / m, ly / m, lz / m); gl.uniform1f(G.u("noite"), suave((p - .45) / .4));
+      gl.uniform1f(G.u("u"), u); gl.uniform1f(G.u("chegou"), Math.min(n, 1e7));
+      gl.uniform1f(G.u("passo"), (pe ? 2.15 : 3.15) * Math.pow(u / u0, .72) * (pe ? 1 : u0 / 14.2));
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
+    }
+    if (!reduz) pedir();
+  }
+  const pedir = () => { if (!ped) ped = requestAnimationFrame(quadro); };
+  addEventListener("scroll", pedir, { passive: true }); document.addEventListener("visibilitychange", pedir);
+  let lw = innerWidth; addEventListener("resize", () => { if (innerWidth === lw && Math.abs(innerHeight - H) < 120) return; lw = innerWidth; montar(); pedir(); });
+  montar(); ini = performance.now(); pedir();
+})();
+</script>
+</body>
+</html>
