@@ -38,14 +38,14 @@
 .cena .fx-onde { position: absolute; left: 62vw; top: 64vh; width: min(30vw, 440px); margin: 0; }
 .cena .fx-pedido h2 { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh); }
 .cena .fx-nota { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh + 24px); margin: 0; }
-.cena .fx-frase { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh + 66px); margin: 0; width: min(36vw, 13.5em); }
+.cena .fx-frase { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh + 66px); margin: 0; width: min(36vw, 13.5em); font-size: clamp(24px, min(2.75vw, 4.7vh), 44px); }
 .cena .fx-frase span { display: block; color: #6E747C; transition: color .3s linear; }
 .cena .fx-frase .foi { color: #A3A8AF; }
 .cena .fx-frase .on { color: var(--paper); }
 .cena .fx-falas { margin: 0; max-width: none; display: block; }
 .cena .fx-falas li { position: absolute; left: 62vw; top: 64vh; width: min(31vw, 460px); }
 .cena .fx-falas li:nth-child(1) { left: 14vw; top: 80vh; width: 32vw; }
-.cena .fx-falas li:nth-child(5) { top: 51vh; }
+.cena .fx-falas li:nth-child(5) { top: auto; bottom: calc(100vh - var(--linha, 62vh) + 22px); bottom: calc(100lvh - var(--linha, 62vh) + 22px); }
 .cena .fx-botoes { display: flex; gap: 32px; margin-top: 14px; visibility: hidden; }
 .cena li.on .fx-botoes { visibility: visible; pointer-events: auto; }
 .fx-nao { opacity: .72; }
@@ -132,7 +132,7 @@ html:not(.cena) .fx-fila li i { border: 2px dotted var(--paper); }
   .cena .fx-nota { top: calc(var(--header-h) + 36px); }
   .cena .fx-frase { top: calc(var(--header-h) + 70px); width: auto; right: 20px; font-size: clamp(23px, 6.6vw, 28px); }
   .cena .fx-falas li, .cena .fx-falas li:nth-child(1) { left: 20px; right: 20px; width: auto; top: 69vh; }
-  .cena .fx-falas li:nth-child(5) { top: 44vh; left: 20px; right: auto; width: 54vw; }
+  .cena .fx-falas li:nth-child(5) { top: 44vh; bottom: auto; left: 20px; right: auto; width: 54vw; }
   .fx-uso > div { grid-template-columns: minmax(0, 1fr) auto; padding: 22px 0 26px; }
   .fx-uso dd:not(.tipo) { grid-column: 1 / -1; margin-top: 6px; }
   .fx-uso .tipo { grid-row: 1; grid-column: 2; }

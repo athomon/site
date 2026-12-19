@@ -125,7 +125,7 @@
     new IntersectionObserver(([e]) => { vista = e.isIntersecting; ant = 0; pedir(); }).observe(cv);
     cv.addEventListener("webglcontextlost", () => { vista = false; if (aoSair) aoSair(); });
     let w0 = innerWidth, h0 = innerHeight; addEventListener("resize", () => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 120) return; w0 = innerWidth; h0 = innerHeight; if (mede()) { ant = 0; pedir(); } });
-    return { pedir, adianta(s) { t += s; } };
+    return { pedir, adianta(s) { t += s; }, refaz() { if (mede()) { ant = 0; pedir(); } } };
   }
 
   window.Gravura = { TAU, INCL, lim, suave, mistura, trecho, semente, ruido, traco, malha, palco };

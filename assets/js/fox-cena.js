@@ -51,7 +51,8 @@
       let soma = 0; const lat = [...Array(nf)].map((_, j) => ((j + .5) / nf - .5) * Math.PI); for (const f of lat) soma += Math.cos(f);
       lat.forEach((f, j) => { const n = j === nf - 1 ? ns - pts.length : Math.round(ns * Math.cos(f) / soma); for (let i = 0; i < n; i++) pts.push([f, (i + .5) / n * TAU]); }); while (pts.length < ns) pts.push([0, rnd() * TAU]); pts.length = ns;
       /* as linhas do registro: quatro colunas, como um histórico */
-      slots = []; L0 = { x: pe ? 20 : W * .05, y: H * (pe ? .65 : .625), w: pe ? W - 40 : W * .9, g: pe ? 17 : 25 }; const pp = pe ? 3.3 : 4.3; nLin = 0;
+      const fr = $(".fx-frase"); /* as linhas começam sempre abaixo do fim da frase, em qualquer altura de janela */
+      slots = []; L0 = { x: pe ? 20 : W * .05, y: Math.max(H * (pe ? .65 : .625), quieta ? 0 : fr.offsetTop + fr.offsetHeight + (pe ? 120 : 34)), w: pe ? W - 40 : W * .9, g: pe ? 17 : 25 }; const pp = pe ? 3.3 : 4.3; nLin = 0;
       for (; L0.y + nLin * L0.g < H + 10; nLin++) for (const [c0, c1] of [[0, .07], [.11, .25], [.29, .46 + rnd() * .24], [.8, .86 + rnd() * .14]]) for (let x = c0 * L0.w; x < c1 * L0.w; x += pp) slots.push(L0.x + x, L0.y + nLin * L0.g, nLin);
       const nsl = slots.length / 3;
       for (let i = 0; i < ns; i++) {
@@ -61,7 +62,7 @@
       }
       /* o registro procurado: onde o trilho toca a esfera */
       const X = -.42 * cx, Y = -.42 * sx, z = Math.sqrt(1 - X * X - Y * Y), x1 = X * cx + Y * sx, y1 = -X * sx + Y * cx, Y0 = y1 * cp - z * sp, Z0 = z * cp + y1 * sp; alvo = { lat: -Math.asin(lim(Y0, -1, 1)), lon: Math.atan2(x1, Z0) };
-      fundo(); syAnt = -1;
+      sec.style.setProperty("--linha", L0.y + "px"); fundo(); syAnt = -1;
     }
 
     /* os traços à mão e as poucas estrelas, atrás de tudo; desenhados uma vez */
@@ -77,7 +78,7 @@
         etapa = e; sec.dataset.passo = e; oque.classList.toggle("on", e === 0); caso.classList.toggle("on", e > 0);
         partes.forEach((s, i) => { s.classList.toggle("on", i === e - 1); s.classList.toggle("foi", i < e - 1); }); falas.forEach((f, i) => f.classList.toggle("on", i === e - 1 && i < 4));
       }
-      falas[4].classList.toggle("on", e === 5 && u5 > .52); pe_.style.opacity = quieta ? 1 : 1 - suave((sy_ / H - .04) / .2); pe_.style.visibility = !quieta && sy_ > H * .26 ? "hidden" : "visible";
+      falas[4].classList.toggle("on", e === 5 && u5 > .52); pe_.style.opacity = quieta ? 1 : 1 - suave(sy_ / H / .07); pe_.style.visibility = !quieta && sy_ > H * .08 ? "hidden" : "visible";
       if (e === 3) { const r = Math.round(mistura(PEDE, SOBRA, lim(u3 / .8))), s = "0:" + r; if (ttl.textContent !== s) ttl.textContent = s; sim.classList.toggle("feito", u3 > .8); }
     }
 
@@ -154,7 +155,7 @@
     let api = null;
     sim.addEventListener("click", () => scrollTo({ top: sec.offsetTop + passoDe(4) + DUR * H * .66, behavior: quieta ? "auto" : "smooth" }));
     nao.addEventListener("click", () => scrollTo({ top: sec.offsetTop + passoDe(1) + DUR * H * .3, behavior: quieta ? "auto" : "smooth" }));
-    return palco($(".pontos"), { medir, quadro, grande: true, parado: (t) => t > 1.4 && Math.abs(scrollY - sec.offsetTop - syAnt) < .5, aoSair: desiste }).then((r) => { api = r; if (r) raiz.classList.add("partiu"); else desiste(); });
+    return palco($(".pontos"), { medir, quadro, grande: true, parado: (t) => t > 1.4 && Math.abs(scrollY - sec.offsetTop - syAnt) < .5, aoSair: desiste }).then((r) => { api = r; if (!r) return desiste(); raiz.classList.add("partiu"); if (document.fonts) document.fonts.ready.then(r.refaz); });
   }
 
   /* ================= 2. Em desenvolvimento ================= */
