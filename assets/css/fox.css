@@ -33,6 +33,7 @@
 .cena .fx-oque, .cena .fx-pedido { position: absolute; inset: 0; }
 .cena :is(.fx-grande, .fx-onde, .fx-pedido h2, .fx-nota, .fx-frase, .fx-falas li) { opacity: 0; transition: opacity .28s linear; }
 .cena .on > :is(.fx-grande, .fx-onde, h2, .fx-nota, .fx-frase), .cena .fx-falas li.on { opacity: 1; }
+.cena .fx-falas li:not(.on) { transition: none; } /* a fala que sai some na hora: duas nunca ficam uma sobre a outra */
 .cena .fx-oque, .cena .fx-pedido { pointer-events: none; }
 .cena .fx-grande { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh); width: min(39vw, 620px); }
 .cena .fx-onde { position: absolute; left: 62vw; top: 64vh; width: min(30vw, 440px); margin: 0; }

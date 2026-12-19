@@ -244,7 +244,7 @@ a { color: inherit; }
 .site-footer { padding: 88px 0 36px; font: 400 15px/1.6 var(--sans); color: var(--ink-muted); overflow: hidden; }
 .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
 .foot-grid p { margin: 0; max-width: 34ch; }
-.site-footer h4 { font: 500 14px var(--sans); color: var(--paper); margin: 0 0 12px; }
+.site-footer :is(h2, h4) { font: 500 14px var(--sans); color: var(--paper); margin: 0 0 12px; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
 .site-footer li { margin-bottom: 6px; }
 .site-footer a { text-decoration: none; }
