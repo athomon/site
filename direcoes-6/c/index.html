@@ -7,47 +7,9 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0D0F12">
 <link rel="icon" href="../../assets/brand/icone-athomon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="../comum.css">
-<style>
-/* Direção C, a espera.
-   Composição: frontispício, tudo num eixo só: o símbolo em cima, o nome embaixo, o lema e a ação no pé. As linhas com que a logo é construída
-   atravessam a tela inteira: elas são o fundo.
-   Formação: a marca aparece primeiro como desenho de construção, em tracejado. Um átomo pinta meio anel, chega ao núcleo, bate e espera.
-   Nada mais se pinta sem a pessoa: o toque (ou a rolagem) abre o núcleo e a tinta corre.
-   Rolagem: o mesmo átomo desce riscando um traço só, passa por baixo da frase e para em volta da marca da FOX, que acende. */
-.abre { position: relative; height: 100svh; min-height: 560px; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--topo) + 1vh) var(--margem) clamp(26px, 5vh, 48px); }
-.lugar { position: relative; min-height: 0; display: grid; place-items: center; }
-.marca-toda { width: auto; height: auto; max-width: min(100%, 1040px); max-height: 100%; aspect-ratio: 1210.4 / 575; width: 100%; }
-.js .marca-toda { visibility: hidden; }
-.porta { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; z-index: 1; -webkit-tap-highlight-color: transparent; }
-.porta:focus-visible { outline-offset: -14px; }
-html:not(.js) .porta, .feita .porta { display: none; }
-.pe { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.4vh, 24px); margin-top: clamp(18px, 4vh, 44px); pointer-events: none; }
-.pe > * { pointer-events: auto; }
-.pe .lema { font-size: clamp(36px, 3.5vw, 58px); pointer-events: none; }
-/* a ação: tracejada como o desenho de construção; vira tinta no ponteiro */
-.acao { padding: 0 26px; min-height: 50px; position: relative; isolation: isolate; border: 1px dashed #B9BDC3; background: var(--tinta); transition: color .25s .06s, border-color .25s; }
-.acao::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gelo); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--sai); }
-.acao:hover, .acao:focus-visible { color: var(--tinta); border-color: var(--gelo); }
-.acao:hover::before, .acao:focus-visible::before { transform: scaleX(1); }
-.acao:active { transform: scale(.98); }
-
-.quem { position: relative; min-height: 100svh; display: grid; align-content: center; gap: clamp(90px, 17vh, 170px); padding: calc(var(--topo) + 24px) var(--margem) 60px; }
-.quem .frase { max-width: 21em; font-size: clamp(27px, 3.5vw, 54px); line-height: 1.16; }
-.fox { display: grid; grid-template-columns: auto 1fr; gap: clamp(44px, 6vw, 96px); align-items: center; justify-self: end; max-width: 640px; padding-left: 40px; }
-.fox .sinal { position: relative; width: 64px; height: 64px; }
-.fox .sinal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .6s; }
-.js .fox .sinal .acesa { opacity: 0; } .js .fox.chegou .sinal .acesa { opacity: 1; } .js .fox.chegou .sinal .apagada { opacity: 0; }
-html:not(.js) .fox .apagada { display: none; }
-@media (max-width: 760px) {
-  .abre { padding-left: 14px; padding-right: 14px; }
-  .pe .lema { font-size: 46px; }
-  .quem { gap: 90px; }
-  .quem .frase { padding-right: 12px; }
-  .fox { grid-template-columns: 1fr; gap: 44px; padding-left: 34px; }
-  .fox .sinal { width: 56px; height: 56px; }
-}
-</style>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header class="topo"><a class="marca espera" href="../../index.html"><picture><source media="(max-width: 760px)" srcset="../../assets/brand/simbolo-branco.svg" width="960" height="500"><img src="../../assets/brand/logo-horizontal-branco.svg" width="205" height="20" alt="ATHOMON, página inicial"></picture></a>
@@ -57,8 +19,8 @@ html:not(.js) .fox .apagada { display: none; }
 <main>
   <section class="abre">
     <h1 class="lugar"><svg class="marca-toda" viewBox="381 0 1210.4 575" role="img" aria-label="ATHOMON"><defs><mask id="gap" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(986.2 170) scale(6.8) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="#F4F4F1" stroke-width="8" mask="url(#gap)"/><circle cx="60" cy="60" r="22" fill="#F4F4F1"/></g><g transform="translate(0 420)"><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="#F4F4F1"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></g></svg></h1>
-    <button class="porta" type="button" aria-label="Completar a marca"></button>
-    <div class="pe"><p class="lema" lang="en">Atom by atom.</p><a class="acao" href="../../fox.html">Conhecer a FOX</a></div>
+    <button class="porta" type="button" aria-label="Descer com o átomo até a FOX"></button>
+    <div class="pe entra"><a class="acao" href="../../fox.html">Conhecer a FOX</a></div>
   </section>
   <section class="quem">
     <h2 class="frase">A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, com permissão e registro de cada ação.</h2>
@@ -67,161 +29,6 @@ html:not(.js) .fox .apagada { display: none; }
   </section>
 </main>
 <script src="../comum.js"></script>
-<script>
-(() => {
-  "use strict";
-  const { TAU, INCL, LETRAS, lim, suave, sai, ruido, traco, reta, estrelas, simbolo, reduz } = ATH;
-  ATH.grao();
-  const $ = (s) => document.querySelector(s), bg = $(".materia"), b = bg.getContext("2d"), cv = $(".cena"), c = cv.getContext("2d");
-  const GELO = "#F4F4F1", TINTA = "#0D0F12", ci = Math.cos(INCL), si = Math.sin(INCL);
-  const formas = LETRAS.map(([x, d]) => [x, new Path2D(d)]);
-  const CONTATO = 236 * Math.PI / 180; /* onde o anel da esquerda encontra o vão do núcleo, por cima */
-  let W, H, D, sx, sy0, u, nx, ny, k, via = [], viaComp = 0, pe, vao = [0, 0, 0, 0];
-
-  const doAnel = (a, f = 1) => { const x = 46 * Math.cos(a) * f, y = 14 * Math.sin(a) * f; return [x * ci - y * si, x * si + y * ci]; };
-  const bate = (() => { const [x, y] = doAnel(CONTATO), m = Math.hypot(x, y); return { x: x / m, y: y / m, a: Math.atan2(y, x) }; })();
-
-  function montar() {
-    ({ W, H, d: D } = ATH.tela(bg)); cv.width = bg.width; cv.height = bg.height; pe = W <= 760;
-    const r = $(".marca-toda").getBoundingClientRect(), e = r.width / 1210.4, top = r.top + scrollY;
-    k = e; u = 6.8 * e; sx = r.left + (986.2 - 381) * e; sy0 = top + 170 * e; nx = r.left; ny = top + 420 * e;
-    const l = $(".pe .lema").getBoundingClientRect(); vao = [l.left - 22, l.top + scrollY - 8, l.width + 44, l.height + 22];
-    caminho(); pintou = false;
-  }
-  /* o traço da rolagem: uma curva só, do anel até a FOX, medida no texto que está na página */
-  function caminho() {
-    const f = $(".quem .frase").getBoundingClientRect(), s = $(".fox .sinal").getBoundingClientRect(), q = scrollY;
-    const fx = s.left + s.width / 2, fy = s.top + q + s.height / 2, R = s.width * 1.2, fim = f.bottom + q, dir = W - (pe ? 7 : Math.max(26, W * .03));
-    const [ax, ay] = doAnel(0, 1.17), P = [[sx + ax * u, sy0 + ay * u]];
-    if (pe) P.push([dir - 3, sy0 + 10], [dir, sy0 + H * .3], [dir - 1, f.top + q - 60], [dir, fim - 60], [W * .72, fim + 26], [f.left + 44, fim + 24], [f.left - 9, fim + (fy - fim) * .52], [fx - R * .78, fy + R * .46]);
-    else P.push([dir - 40, sy0 + ay * u + 40], [dir, sy0 + H * .34], [dir - 14, f.top + q - 40], [dir - 60, fim - 30], [W * .62, fim + 30], [f.left + W * .06, fim + 28], [f.left - 22, fim + (fy - fim) * .34], [f.left + W * .03, fim + (fy - fim) * .78], [f.left + W * .15, fy + R * .95], [fx - R * 2.2, fy + R * 1.02]);
-    const volta = []; for (let i = 0; i <= 14; i++) { const a = Math.PI * .56 - i / 14 * TAU * .9, x = Math.cos(a) * R, y = Math.sin(a) * R * .66; volta.push([fx + x * ci - y * si, fy + x * si + y * ci]); }
-    const T = P.concat(volta); via = []; viaComp = 0;
-    for (let i = 0; i < T.length - 1; i++) {
-      const p0 = T[Math.max(0, i - 1)], p1 = T[i], p2 = T[i + 1], p3 = T[Math.min(T.length - 1, i + 2)], n = Math.max(6, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 6));
-      for (let j = 0; j < n; j++) { const v = j / n, w = v * v, z = w * v, g = (m) => .5 * (2 * p1[m] + (p2[m] - p0[m]) * v + (2 * p0[m] - 5 * p1[m] + 4 * p2[m] - p3[m]) * w + (3 * p1[m] - p0[m] - 3 * p2[m] + p3[m]) * z); via.push([Math.min(W - 5, Math.max(5, g(0))), g(1), 0]); }
-    }
-    via.push([...T[T.length - 1], 0]);
-    for (let i = 1; i < via.length; i++) { viaComp += Math.hypot(via[i][0] - via[i - 1][0], via[i][1] - via[i - 1][1]); via[i][2] = viaComp; }
-  }
-  const naVia = (v) => { const a = v * viaComp; let l = 0, h = via.length - 1; while (h - l > 1) { const m = (l + h) >> 1; via[m][2] < a ? l = m : h = m; } const p = via[l], q = via[h], f = (a - p[2]) / (q[2] - p[2] || 1); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; };
-
-  const CEU = [[.08, .3, 1.6, .7], [.2, .12, 1.1, .5], [.96, .64, 1.7, .75], [.83, .86, 1.2, .5], [.12, .74, 1.3, .55], [.7, .13, 1.1, .5], [.95, .24, 1, .45]];
-  let pintou = false;
-  /* as linhas de construção da própria logo, de ponta a ponta da tela, e o desenho em tracejado */
-  function planta(t, calma) {
-    b.setTransform(D, 0, 0, D, 0, 0); b.clearRect(0, 0, W, H);
-    estrelas(b, CEU, W, H, suave(t / .8));
-    const L = Math.hypot(W, H), e = (a) => suave((t - a) / 1.1), al = 1 - .5 * calma;
-    const linha = (ox, oy, dx, dy, a, o, id, la = 1.1) => { const [pt, n] = reta(ox - dx * L * .75, oy - dy * L * .75, ox + dx * L * .75, oy + dy * L * .75); traco(b, pt, n, { ate: e(a), alfa: o * al, larg: la, id, falha: .3, tremor: .9 }); };
-    linha(sx, sy0, ci, si, 0, .62, 1, 1.4);
-    linha(sx, sy0, si, -ci, .12, .34, 2);
-    for (const l of [-1, 1]) { linha(sx - si * 18 * u * l, sy0 + ci * 18 * u * l, ci, si, .2, .36, 4 + l); linha(sx + ci * 50 * u * l, sy0 + si * 50 * u * l, si, -ci, .34, .22, 8 + l); }
-    linha(sx, ny + 7.5 * k, 1, 0, .42, .34, 11); linha(sx, ny + 147.5 * k, 1, 0, .5, .34, 12);
-    const roda = (r, a, o, id) => traco(b, (v) => [sx + Math.cos(INCL - v * TAU) * r * u, sy0 + Math.sin(INCL - v * TAU) * r * u], TAU * r * u, { ate: e(a), alfa: o * al, larg: 1, id, falha: .26, tremor: .8 });
-    roda(27, .3, .5, 21); roda(50, .4, .3, 22);
-    /* a graduação da roda de fora */
-    b.strokeStyle = "#9AA0A8"; b.lineWidth = 1; b.globalAlpha = .4 * al; b.beginPath();
-    for (let i = 0; i < 72 * e(.5); i++) { const a = INCL - i / 72 * TAU, g = i % 6 ? 1 : 2.2; b.moveTo(sx + Math.cos(a) * 50 * u, sy0 + Math.sin(a) * 50 * u); b.lineTo(sx + Math.cos(a) * (50 + g) * u, sy0 + Math.sin(a) * (50 + g) * u); } b.stroke(); b.globalAlpha = 1;
-    b.clearRect(...vao);
-    /* a tela limpa por dentro da marca, e o contorno dela em tracejado */
-    b.save(); const x = nx - 40 + (W + 90) * suave((t - .55) / 1.2); b.beginPath(); b.rect(0, 0, x, H); b.clip();
-    b.save(); b.translate(sx, sy0); b.globalCompositeOperation = "destination-out"; b.globalAlpha = .8; simbolo(b, u); b.restore();
-    b.save(); b.translate(nx, ny); b.scale(k, k); b.translate(0, 147.5); b.scale(.2, -.2); b.globalCompositeOperation = "destination-out"; b.globalAlpha = .8; for (const [lx, f] of formas) { b.save(); b.translate(lx, 0); b.fill(f); b.restore(); } b.restore();
-    b.strokeStyle = GELO; b.globalAlpha = .9 * (1 - calma);
-    b.save(); b.translate(sx, sy0); b.scale(u, u); b.lineWidth = 1.25 / u; b.setLineDash([6 / u, 4.5 / u]);
-    b.beginPath(); b.arc(0, 0, 22, 0, TAU); b.stroke();
-    const fora = (g) => { b.save(); b.beginPath(); b.rect(-200, -200, 400, 400); b.arc(0, 0, 27, 0, TAU, true); b.clip("evenodd"); b.beginPath(); for (let i = 0; i <= 160; i++) { const a = i / 160 * TAU, C = Math.cos(a), S = Math.sin(a), m = Math.hypot(14 * C, 46 * S), X = 46 * C + 14 * C / m * g, Y = 14 * S + 46 * S / m * g; b.lineTo(X * ci - Y * si, X * si + Y * ci); } b.stroke(); b.restore(); };
-    fora(4); fora(-4);
-    b.save(); b.beginPath(); b.ellipse(0, 0, 50, 18, INCL, 0, TAU); b.ellipse(0, 0, 42, 10, INCL, 0, TAU, true); b.clip("evenodd"); b.beginPath(); b.arc(0, 0, 27, 0, TAU); b.stroke(); b.restore(); b.restore();
-    b.save(); b.translate(nx, ny + 147.5 * k); b.scale(.2 * k, -.2 * k); const z = .2 * k; b.lineWidth = 1.2 / z; b.setLineDash([5 / z, 4 / z]); for (const [lx, f] of formas) { b.save(); b.translate(lx, 0); b.stroke(f); b.restore(); } b.restore();
-    b.restore(); b.globalAlpha = 1;
-  }
-
-  /* um pedaço do anel em tinta, de a0 a a1 */
-  function tintaAnel(a0, a1) { if (a1 <= a0) return; c.save(); c.scale(u, u); c.beginPath(); c.rect(-200, -200, 400, 400); c.arc(0, 0, 27, 0, TAU, true); c.clip("evenodd"); c.beginPath(); c.ellipse(0, 0, 46, 14, INCL, a0, a1); c.lineWidth = 8; c.strokeStyle = GELO; c.stroke(); c.restore(); }
-  function ponto(x, y, r) { c.fillStyle = TINTA; c.beginPath(); c.arc(x, y, r + 3.5, 0, TAU); c.fill(); c.fillStyle = GELO; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-
-  let ini = 0, ta = reduz ? 0 : -1, ped = 0, perto = 0, alvoPerto = 0, ponta = 0;
-  function quadro(agora) {
-    ped = 0; if (document.hidden) return;
-    const t = reduz ? 99 : (agora - ini) / 1000, sy = scrollY, a = ta < 0 ? -1 : reduz ? 99 : (agora - ta) / 1000;
-    const calma = suave((a - 1) / 1.2);
-    if (!pintou) { planta(t, calma); if ((a < 0 && t > 2) || a > 2.4) pintou = true; }
-    bg.style.transform = `translate3d(0, ${-sy}px, 0)`;
-    perto += (alvoPerto - perto) * .12;
-    c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
-    const R = pe ? 4.2 : 6;
-
-    if (sy < H) {
-      c.save(); c.translate(sx, sy0 - sy);
-      /* 1. o átomo entra pelo eixo e pinta meio anel */
-      const v = suave((t - 1.45) / 1.15), meio = (v * 56 + lim((v - .8) / .2) * 26) * Math.PI / 180;
-      tintaAnel(Math.PI - meio, Math.PI + meio);
-      /* 3. depois da permissão: o núcleo, o resto do anel */
-      if (a >= 0) {
-        const n = sai((a - .18) / .95);
-        if (n >= 1) { c.fillStyle = GELO; c.beginPath(); c.arc(0, 0, 22 * u, 0, TAU); c.fill(); }
-        else if (n > 0) {
-          const q = suave(a / .5), ox = bate.x * 22 * u * (1 - q), oy = bate.y * 22 * u * (1 - q);
-          c.save(); c.beginPath(); c.arc(0, 0, 22 * u, 0, TAU); c.clip(); c.fillStyle = GELO; c.beginPath();
-          for (let i = 0; i <= 90; i++) { const g = i / 90 * TAU, rr = n * 45 * u * (.8 + .34 * ruido(Math.cos(g) * 2.2 + 9, Math.sin(g) * 2.2 + 9) + .1 * ruido(Math.cos(g) * 9 + 30, Math.sin(g) * 9 + 30)); c.lineTo(ox + Math.cos(g) * rr, oy + Math.sin(g) * rr); } c.fill(); c.restore();
-        }
-        const g0 = 82 * Math.PI / 180, w = suave((a - .5) / .85) * (g0 + .03); tintaAnel(-g0, -g0 + w); tintaAnel(g0 - w, g0);
-      }
-      c.restore();
-      /* as letras enchem por hachura, na inclinação do anel, até virarem tinta cheia */
-      if (a > .7) {
-        c.save(); c.translate(nx, ny + 147.5 * k - sy); c.scale(.2 * k, -.2 * k); c.fillStyle = c.strokeStyle = GELO;
-        formas.forEach(([lx, f], i) => {
-          const q = suave((a - .8 - i * .1) / .75); if (q <= 0) return; c.save(); c.translate(lx, 0);
-          if (q >= 1) c.fill(f); else { c.clip(f); const pas = 78; c.lineWidth = pas * lim(q * 1.35 - .12, .08, 1.06); c.beginPath(); for (let h = -420; h < 1180; h += pas) { const d = lim(q * 2.2 - (h + 420) / 1600 * .9); if (d > 0) { c.moveTo(-30, h); c.lineTo(-30 + 880 * d, h + 880 * d * .364); } } c.stroke(); }
-          c.restore();
-        });
-        c.restore();
-      }
-    }
-
-    /* 2. o átomo: entra, corre à frente da tinta, bate na porta e espera */
-    let x, y, r = R; const [ex, ey] = doAnel(0, 1.17);
-    if (a < 0) {
-      const entra = suave((t - .7) / .85), v = suave((t - 1.45) / 1.15), ch = suave((t - 2.5) / .3);
-      const an = Math.PI + v * 56 * Math.PI / 180, [qx, qy] = doAnel(an); x = qx * u; y = qy * u;
-      if (entra < 1) { const d = (1 - entra) * (sx / ci + 40); x = -46 * ci * u - ci * d; y = -46 * si * u - si * d; }
-      const ciclo = ((t - 2.9) % 2.7) / 2.7, toque = t > 2.9 ? Math.max(0, Math.sin(lim(ciclo / .11) * Math.PI)) + Math.max(0, Math.sin(lim((ciclo - .14) / .11) * Math.PI)) : 0;
-      const rr = 25.2 - 1.9 * toque - perto * 2.2; x += (bate.x * rr * u - x) * ch; y += (bate.y * rr * u - y) * ch;
-      if (t > .7) {
-        /* a batida corre pelo contorno do núcleo; com o ponteiro por perto, a porta entreabre */
-        if (t > 2.9 && sy < H) {
-          const on = ciclo > .06 ? (ciclo - .06) / .6 : -1; c.save(); c.translate(sx, sy0 - sy); c.lineCap = "round"; c.strokeStyle = GELO;
-          if (on > 0 && on < 1) { const ab = sai(on) * Math.PI * .95; c.globalAlpha = 1 - on; c.lineWidth = pe ? 2 : 3; c.beginPath(); c.arc(0, 0, 22 * u, bate.a - ab, bate.a - ab * .55); c.stroke(); c.beginPath(); c.arc(0, 0, 22 * u, bate.a + ab * .55, bate.a + ab); c.stroke(); c.globalAlpha = 1; }
-          const fr = (.05 + .2 * perto); c.lineCap = "butt"; c.strokeStyle = TINTA; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 22 * u, bate.a - fr, bate.a + fr); c.stroke(); c.restore();
-        }
-        ponto(sx + x, sy0 + y - sy, r * (entra < 1 ? .85 : 1));
-      }
-    } else if (a < .4) { const q = suave(a / .4); ponto(sx + bate.x * 23 * u * (1 - q), sy0 + bate.y * 23 * u * (1 - q) - sy, r); }
-    /* 4. ele sai do outro lado do anel e desce com a rolagem */
-    if (a > 1.2) {
-      const fim = Math.max(1, document.documentElement.scrollHeight - H), q = lim(sy / fim / .97), alvo = reduz ? 1 : q;
-      ponta += (alvo - ponta) * (reduz ? 1 : .16); if (Math.abs(alvo - ponta) < .0004) ponta = alvo;
-      const s = sai((a - 1.2) / .5);
-      c.save(); c.translate(0, -sy);
-      if (ponta > 0) traco(c, naVia, viaComp, { ate: ponta, larg: 1.7, alfa: .95, cor: GELO, falha: .12, tremor: 1.1, id: 33, passo: 6 });
-      const [px, py] = naVia(ponta); ponto(px, py, r * s); c.restore();
-      $(".fox").classList.toggle("chegou", ponta > .93);
-    }
-    if (!reduz) pedir();
-  }
-  const pedir = () => { if (!ped) ped = requestAnimationFrame(quadro); };
-  const deixa = () => { if (ta >= 0) return; if (performance.now() - ini < 2500) ini = performance.now() - 2900; ta = performance.now(); pintou = false; document.documentElement.classList.add("feita"); pedir(); };
-  if (reduz) document.documentElement.classList.add("feita");
-  const porta = $(".porta"); porta.addEventListener("click", deixa);
-  porta.addEventListener("pointerenter", () => { alvoPerto = 1; }); porta.addEventListener("pointerleave", () => { alvoPerto = 0; });
-  addEventListener("scroll", () => { if (scrollY > 6) deixa(); pedir(); }, { passive: true }); document.addEventListener("visibilitychange", pedir);
-  let lw = innerWidth; addEventListener("resize", () => { if (innerWidth === lw && Math.abs(innerHeight - H) < 120) return; lw = innerWidth; montar(); pedir(); });
-  montar(); ini = performance.now(); if (scrollY > 6) deixa(); pedir();
-  document.fonts && document.fonts.ready.then(() => { montar(); pedir(); });
-})();
-</script>
+<script src="cena.js"></script>
 </body>
 </html>

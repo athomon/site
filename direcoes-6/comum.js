@@ -1,8 +1,9 @@
 /* Rodada 6: a geometria real da marca (copiada de assets/brand/logo-horizontal-branco.svg, sem mexer), o traço feito à mão e o grão. */
 window.ATH = (() => {
   "use strict";
-  document.documentElement.classList.add("js");
   const TAU = Math.PI * 2, INCL = -20 * Math.PI / 180;
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const raiz = document.documentElement;
   const A = "M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z", O = "M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z";
   const LETRAS = [[0, A], [850, "M8 591H193V0H311V591H496V700H8Z"], [1514, "M548 700V430H196V700H78V0H196V321H548V0H666V700Z"], [2418, O], [3381, "M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"], [4384, O], [5347, "M589 700V230L78 735V0H194V470L705 -35V700Z"]];
   /* o meio de cada peça, na unidade do arquivo (1591,4 x 155): símbolo, A, T, H, O, M, O, N */
@@ -51,16 +52,6 @@ window.ATH = (() => {
     c.globalAlpha = 1;
   }
 
-  /* a chapa: um grão parado, quase invisível, que tira o fundo do liso */
-  function grao(forca = 7) {
-    const L = 360, t = document.createElement("canvas"); t.width = t.height = L;
-    const c = t.getContext("2d"), im = c.createImageData(L, L), r = semente(97);
-    for (let i = 0; i < im.data.length; i += 4) { im.data[i] = 200; im.data[i + 1] = 204; im.data[i + 2] = 210; const v = r(); im.data[i + 3] = v * v * forca * 1.6; }
-    c.putImageData(im, 0, 0);
-    const d = document.createElement("div"); d.className = "grao"; d.setAttribute("aria-hidden", "true"); d.style.backgroundImage = `url(${t.toDataURL()})`; d.style.backgroundSize = L + "px";
-    document.body.prepend(d);
-  }
-
   /* o símbolo do arquivo: núcleo de raio 22, anel 46 x 14 com traço 8, vão de raio 27, inclinado a -20 graus; centro na origem */
   function simbolo(c, u, parte = "tudo") {
     c.save(); c.scale(u, u);
@@ -72,8 +63,17 @@ window.ATH = (() => {
     c.restore();
   }
 
-  function glsl(cv, vs, fs) {
-    const gl = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "low-power" });
+  const pedeGL = (cv) => cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
+  /* há placa de vídeo de verdade? Sem ela, o navegador recusa o pedido ou imita o WebGL no processador (e o nome do motor conta); aí os pontos são desenhados por "pixels", abaixo */
+  const placa = (() => {
+    const gl = pedeGL(document.createElement("canvas")); if (!gl) return false;
+    const i = gl.getExtension("WEBGL_debug_renderer_info"), nome = String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    const z = gl.getExtension("WEBGL_lose_context"); if (z) z.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(nome);
+  })();
+  const FS = `precision mediump float; varying float a; void main() { float r = length(gl_PointCoord - .5); gl_FragColor = vec4(.957, .957, .945, 1.) * a * (1. - smoothstep(.34, .5, r)); }`;
+  function glsl(cv, vs, fs = FS) {
+    const gl = placa && pedeGL(cv);
     if (!gl) return null;
     const pr = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -89,12 +89,59 @@ window.ATH = (() => {
       atrib(nome, dados, k) { const l = gl.getAttribLocation(pr, nome); if (l < 0) return; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 0, 0); return b; }
     };
   }
-  /* a tela 2D do tamanho da janela, na densidade certa */
-  function tela(cv, teto = 1.5) { const d = Math.min(devicePixelRatio || 1, teto), W = innerWidth, H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); return { W, H, d }; }
+  /* os mesmos pontos, postos direto nos pixels: sem placa de vídeo, é bem mais leve que o WebGL imitado. Cada tamanho vira um selo pronto. */
+  function pixels(cv) {
+    const g = cv.getContext("2d"); let im, px, w = 0, h = 0, y0 = 0, y1 = 0, a0 = 0, a1 = 0, selos = [];
+    function selo(n) { /* n: tamanho em quintos de pixel, vezes 16, mais a posição em quartos de pixel */
+      const tam = (n >> 4) / 5 + 1, sx = ((n & 3) + .5) / 4, sy = ((n >> 2 & 3) + .5) / 4, R = Math.ceil(tam / 2) + 1, o = [];
+      for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const v = 1 - suave((Math.hypot(x + .5 - sx, y + .5 - sy) / tam - .34) / .16), al = Math.round(v * 255); if (al > 3) o.push(y * w + x, al); }
+      const s = { R, o: Int32Array.from(o) }; return selos[n] = s;
+    }
+    return {
+      mede() { w = cv.width; h = cv.height; im = g.createImageData(w, h); px = new Int32Array(im.data.buffer); selos = []; y0 = a0 = h; y1 = a1 = 0; },
+      limpa() { if (y1 > y0) px.fill(0, y0 * w, y1 * w); a0 = y0; a1 = y1; y0 = h; y1 = 0; },
+      guarda() { a0 = h; a1 = 0; }, /* não limpa: só acrescenta */
+      ponto(x, y, s, a) {
+        const xi = x | 0, yi = y | 0, n = (Math.min(40, s) * 5 + .5 | 0) << 4 | (y - yi) * 4 << 2 | (x - xi) * 4, S = selos[n] || selo(n), R = S.R;
+        if (xi < R || yi < R || xi >= w - R || yi >= h - R) return;
+        if (yi - R < y0) y0 = yi - R; if (yi + R + 1 > y1) y1 = yi + R + 1;
+        const o = S.o, k = yi * w + xi;
+        for (let j = 0; j < o.length; j += 2) { const u = k + o[j], v = a < 1 ? o[j + 1] * a | 0 : o[j + 1]; if (v > (px[u] >>> 24)) px[u] = v << 24 | 0xF1F4F4; }
+      },
+      mostra() { const de = Math.min(y0, a0), ate = Math.max(y1, a1); if (ate > de) g.putImageData(im, 0, 0, 0, de, w, ate - de); }
+    };
+  }
+  /* a tela do tamanho da janela (sem contar a barra de rolagem), na densidade certa */
+  function tela(cv, teto = placa ? 1.5 : 1) { const d = Math.min(devicePixelRatio || 1, teto), W = document.documentElement.clientWidth, H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); return { W, H, d }; }
+
+  /* a emenda com a abertura PROTEGER: onde está a logo no último quadro dela (a peça tem 1280 x 480, e a logo, 600 de largura no centro) */
+  const abre = !!window.ABERTURA;
+  function ultimoQuadro(W, H) { const s = Math.min(W * (innerWidth <= innerHeight ? 1.3 : 1) / 1280, H / 480), k = s * 600 / 1591.4; return { k, x: (W - 600 * s) / 2, y: H / 2 - 77.5 * k }; }
+
+  /* o relógio da formação: parte na hora, ou no fim da abertura; com a rolagem, o que falta formar corre, para ninguém esperar */
+  function relogio(quadro) {
+    /* com a abertura, a logo do último quadro fica parada 0,2 s, para ser lida. Sem ela, se a página demorou a abrir, a formação já parte adiantada */
+    let t = abre ? -.2 : 0, ant = -1, ped = 0;
+    const r = {
+      le(agora) { if (reduz) return 99; if (ant < 0) return t; const dt = Math.max(0, agora - ant) / 1000; ant = agora;
+        /* a espera conta quadros, e não só tempo: se o filme ainda prende o navegador, a logo continua parada em vez de pular */
+        if (t < 0) { t = Math.min(0, t + Math.min(dt, .034)); if (t === 0) raiz.classList.add("partiu"); return t; }
+        return t += dt * (scrollY > 2 && t < 2 ? 3 : 1); },
+      pedir() { if (!ped) ped = requestAnimationFrame((a) => { ped = 0; if (document.hidden) return; quadro(a); if (!reduz && ant >= 0) r.pedir(); }); },
+      parte() { ant = performance.now(); if (!abre) t = lim(ant / 1000 - .2, 0, .3); if (scrollY > innerHeight * .5) t = 99; if (t >= 0) raiz.classList.add("partiu"); r.pedir(); }
+    };
+    addEventListener("scroll", r.pedir, { passive: true }); document.addEventListener("visibilitychange", r.pedir);
+    return r;
+  }
+  /* a logo real, exatamente sobre a do último quadro */
+  function logoDoUltimo() { const { k, x, y } = ultimoQuadro(document.documentElement.clientWidth, innerHeight), i = new Image(); i.src = "../../assets/brand/logo-horizontal-branco.svg"; i.alt = ""; i.style.cssText = `position:fixed;z-index:3;left:${x}px;top:${y}px;width:${1591.4 * k}px;height:${155 * k}px`; document.body.append(i); return i; }
+  const comeca = (r) => { r.pedir(); abre ? ABERTURA.quando(r.parte) : r.parte(); };
+  /* refaz a medida quando a janela muda (a barra do navegador do celular não conta) */
+  function aoMudar(f) { let w = innerWidth, h = innerHeight; addEventListener("resize", () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; w = innerWidth; h = innerHeight; f(); }); }
 
   const topo = document.querySelector(".topo");
-  const viraTopo = () => topo && topo.classList.toggle("cheio", scrollY > innerHeight * .55);
+  const viraTopo = () => { if (!topo) return; topo.classList.toggle("rolou", scrollY > 2); topo.classList.toggle("fundo", scrollY > innerHeight * .08); topo.classList.toggle("cheio", scrollY > innerHeight * .55); };
   addEventListener("scroll", viraTopo, { passive: true }); viraTopo();
 
-  return { TAU, INCL, LETRAS, MEIOS, semente, lim, suave, sai, ruido, traco, reta, estrelas, grao, simbolo, glsl, tela, reduz: matchMedia("(prefers-reduced-motion: reduce)").matches };
+  return { TAU, INCL, LETRAS, MEIOS, semente, lim, suave, sai, ruido, traco, reta, estrelas, simbolo, glsl, pixels, placa, tela, abre, ultimoQuadro, logoDoUltimo, relogio, comeca, aoMudar, reduz };
 })();
