@@ -160,7 +160,7 @@
     const pronto = palco(cv, {
       grande,
       medir(W, H) {
-        WW = W; HH = H; const rnd = semente(20261219), L = formas.map((f) => { const l = []; f((x, y, s, a = 1, c = 0) => l.push([x, y, s, a, c]), W, H, semente(77)); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; });
+        WW = W; HH = H; const rnd = semente(20261219), L = formas.map((f) => { const l = [], mix = semente(5); f((x, y, s, a = 1, c = 0) => l.push([x, y, s, a, c]), W, H, semente(77)); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(mix() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; });
         N = Math.max(...L.map((l) => l.length)); F = L.map((l) => { const v = new Float32Array(N * 5); for (let i = 0; i < N; i++) { const o = l[i % l.length]; v.set(i < l.length ? o : [o[0], o[1], 0, o[3], o[4]], i * 5); } return v; });
         atraso = Float32Array.from({ length: N }, rnd); at = F[k].slice(); de = F[k].slice(); u = 1;
         if (!nasceu) { nasceu = true; for (let i = 0; i < N; i++) { const d = 120 + rnd() * 300; de[i * 5] -= CX * d; de[i * 5 + 1] -= SX * d; de[i * 5 + 2] *= .6; de[i * 5 + 3] = 0; } u = .12; }

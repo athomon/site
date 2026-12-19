@@ -21,13 +21,13 @@
   /* ---------- A primeira tela: o símbolo inteiro se forma, e a luz passa devagar por ele ---------- */
   const topo = document.querySelector(".po-topo");
   {
-    let W, H, C, u, N, A, B, pe;
+    let W, H, C, u, N, A, B, pe, fA;
     palco(topo.querySelector("canvas"), {
       grande: true,
       medir(w, h) {
         W = w; H = h; pe = W <= 760; const rnd = semente(20261219), p = topo.querySelector(".entrada-p").getBoundingClientRect(), t = topo.querySelector("h1").getBoundingClientRect(), r0 = topo.getBoundingClientRect(), y0 = t.bottom - r0.top, y1 = pe ? p.top - r0.top : H;
         u = pe ? Math.min(W * .9 / 92, (y1 - y0) * .84 / 48) : Math.min(W * .54 / 96, (y1 - y0) * .9 / 48); C = [pe ? W / 2 : Math.max(W * .55, p.right - r0.left + 49 * u + 18), (y0 + y1) / 2 - (pe ? 0 : H * .015)];
-        const f = (pe ? 2.9 : 5) / u; N = nucleo(f, rnd); A = anel(46, 14, 4, f, rnd); B = []; for (let i = 0; i < 190; i++) { const a = i / 190 * TAU; B.push([Math.cos(a), Math.sin(a)]); }
+        const f = (pe ? 2.9 : 5) / u; if (f === fA) return; fA = f; N = nucleo(f, rnd); A = anel(46, 14, 4, f, rnd); B = []; for (let i = 0; i < 190; i++) { const a = i / 190 * TAU; B.push([Math.cos(a), Math.sin(a)]); }
       },
       quadro(P, t) {
         const l = luzDe(-.72 + (quieta ? 0 : Math.sin(t * .35) * .32)), s0 = pe ? 2.5 : 4.1;
@@ -51,12 +51,12 @@
   const sec = document.querySelector(".po-niveis");
   if (!quieta) perto(sec, () => {
     const itens = [...sec.querySelectorAll("li")], partes = itens.map((li) => [...li.querySelectorAll(".exige span")]), selos = itens.map((li) => li.querySelector(".selo")), QT = partes.map((p) => p.length);
-    const RX = [46, 63, 80, 99], ACH = [14, 21.5, 29, 37], NUC = [11, 15.5, 22, 30], INI = .12, DUR = 1.08; let W, H, C, u, N, A, pe;
+    const RX = [46, 63, 80, 99], ACH = [14, 21.5, 29, 37], NUC = [11, 15.5, 22, 30], INI = .12, DUR = 1.08; let W, H, C, u, N, A, pe, fA;
     palco(sec.querySelector("canvas"), {
       grande: true,
       medir(w, h) {
         W = w; H = h; pe = W <= 760; const rnd = semente(11); u = pe ? W * .47 / 84 : Math.min(W * .3 / 84, H * .46 / 54); C = pe ? [W * .5, H * .355] : [W * .675, H * .5];
-        const f = (pe ? 2.7 : 4.6) / u; N = nucleo(f, rnd); A = RX.map((r, i) => i < 3 ? anel(r, ACH[i], i ? 2.6 : 4, f, rnd) : Array.from({ length: 120 }, (_, j) => { const a = j / 120 * TAU; return [Math.cos(a) * r, Math.sin(a) * ACH[3], (a / TAU + .25) % 1, 0, 0]; }));
+        const f = (pe ? 2.7 : 4.6) / u; if (f === fA) return; fA = f; N = nucleo(f, rnd); A = RX.map((r, i) => i < 3 ? anel(r, ACH[i], i ? 2.6 : 4, f, rnd) : Array.from({ length: 120 }, (_, j) => { const a = j / 120 * TAU; return [Math.cos(a) * r, Math.sin(a) * ACH[3], (a / TAU + .25) % 1, 0, 0]; }));
       },
       quadro(P, t) {
         const v = -sec.getBoundingClientRect().top / H, n = lim(Math.floor((v - INI) / DUR), 0, 3), e = lim((v - INI - n * DUR) / DUR), entra = suave((v + .75) / .6);
