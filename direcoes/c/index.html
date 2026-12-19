@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção C · A permissão · ATHOMON</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F4F1">
+<link rel="icon" href="../../assets/brand/icone-athomon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* Direção C — A permissão.
+   A página mostra em pontilhado o que pretende fazer e só passa a tinta quando a pessoa autoriza.
+   Nada se move antes disso. É o jeito de a FOX trabalhar, feito com a própria página. */
+.dir-c main { animation: none; }
+.abre { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr); grid-template-areas: "texto prancha"; gap: clamp(28px, 4.5vw, 72px); align-items: center; padding: calc(var(--header-h) + 14px) var(--gutter) clamp(24px, 4vh, 44px); }
+.abre-texto { grid-area: texto; }
+.abre h1 { font: 400 clamp(29px, 3vw, 47px)/1.13 var(--serif); letter-spacing: -.018em; margin: 0; text-wrap: balance; }
+.abre h1 b { font: 500 .94em/1 var(--sans); letter-spacing: -.028em; white-space: nowrap; }
+.abre .igual { font: 400 clamp(16px, 1.25vw, 18.5px)/1.5 var(--sans); color: var(--ink); max-width: 30em; margin: clamp(18px, 2.8vh, 28px) 0 0; padding-left: 16px; border-left: 2px dotted var(--faint); }
+.abre .apoio { font: 400 clamp(16.5px, 1.25vw, 19px)/1.5 var(--serif); color: var(--muted); max-width: 31em; margin: clamp(14px, 2.2vh, 22px) 0 clamp(22px, 3.4vh, 34px); }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; font-family: var(--sans); }
+
+/* Os botões falam a língua do conceito: pontilhado é proposta, tinta é feito. Canto vivo, como o pedido de autorização do produto. */
+.passa { position: relative; display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border: 1.5px dotted var(--ink); color: var(--ink); font: 500 16px/1 var(--sans); text-decoration: none; overflow: hidden; isolation: isolate; transition: color .3s var(--ease-out), border-color .3s; }
+.passa::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease-out); }
+.passa:hover, .passa:focus-visible { color: var(--paper); border-style: solid; }
+.passa:hover::after, .passa:focus-visible::after { transform: none; }
+.passa:active { transform: translateY(1px); }
+.risco { position: relative; color: var(--ink); font: 400 16px/1 var(--sans); text-decoration: none; padding: 14px 0; }
+.risco::before, .risco::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; }
+.risco::before { border-bottom: 1.5px dotted var(--faint); }
+.risco::after { height: 1.5px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s var(--ease-out); }
+.risco:hover::after, .risco:focus-visible::after { transform: none; }
+
+/* A prancha */
+.prancha { grid-area: prancha; margin: 0; }
+.prancha svg { width: 100%; height: auto; overflow: visible; }
+.pt { fill: none; stroke: #5F646C; stroke-width: 2.7; stroke-linecap: round; stroke-dasharray: .1 8.6; transition: opacity .5s var(--ease-out), stroke .3s; }
+.pt-g { opacity: .4; transition: opacity .45s var(--ease-out); }
+.pt-g.vez { opacity: 1; }
+.pt-g.feito { opacity: 0; }
+.pt-g.negado { opacity: .22; }
+.prancha[data-previa] .pt-g.vez .pt { stroke: var(--ink); animation: marcha 1.1s linear infinite; }
+.prancha[data-nega] .pt-g.vez { opacity: .25; }
+@keyframes marcha { to { stroke-dashoffset: -8.7; } }
+.tr { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.t1 .tr { stroke-width: 3.1; transition: stroke-dashoffset 1.5s cubic-bezier(.4, 0, .2, 1); }
+.t1 .o2 .tr { transition-delay: .22s; } .t1 .o3 .tr { transition-delay: .44s; }
+.t1.on .tr { stroke-dashoffset: 0; }
+.nuc-hach { transform: translate(-70px, 0); transition: transform .8s var(--ease-out) .7s; }
+.nuc-cheio { fill: var(--ink); opacity: 0; transition: opacity .5s var(--ease-out) 1.25s; }
+.t1.on .nuc-hach { transform: none; }
+.t1.on .nuc-cheio { opacity: 1; }
+.t1.sem .tr, .t1.sem .nuc-hach, .t1.sem .nuc-cheio { transition: none; }
+.atomo { fill: var(--ink); }
+.liga { stroke-width: 3; }
+.hex-hach line, .nuc-hach line { stroke: var(--ink); stroke-width: 2.2; }
+.legenda { font: 400 12.5px/1.4 var(--sans); color: var(--faint); letter-spacing: .02em; margin: 0 0 12px; }
+
+/* O pedido: o instrumento */
+.painel { display: none; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 22px; align-items: start; font-family: var(--sans); margin-top: 4px; }
+.js .painel { display: grid; }
+.pedido { border: 1.5px dotted var(--ink); padding: 14px 16px 16px; background: var(--paper); transition: border-color .3s; }
+.pedido.fim { border-style: solid; }
+.pedido-n { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.pedido-t { margin: 0 0 14px; font: 500 19px/1.25 var(--sans); letter-spacing: -.012em; color: var(--ink); }
+.pedido-b { display: flex; gap: 8px; }
+.pedido button { flex: 1; height: 44px; padding: 0 14px; font: 500 15px/1 var(--sans); cursor: pointer; border-radius: 0; transition: transform .15s var(--ease-out), background-color .25s, color .25s, opacity .25s; }
+.pedido [data-sim] { background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); }
+.pedido [data-nao] { background: transparent; color: var(--ink); border: 1.5px dotted var(--ink); }
+.pedido [data-sim]:hover { opacity: .86; }
+.pedido [data-nao]:hover { background: var(--card); }
+.pedido button:active { transform: scale(.96); }
+.pedido [data-outra] { flex: none; background: transparent; border: 0; padding: 0; height: 44px; color: var(--ink); text-decoration: underline dotted; text-underline-offset: 4px; }
+.feito { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; }
+.feito li { padding: 7px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 4.8em 1fr; gap: 8px; }
+.feito li b { font-weight: 500; color: var(--ink); }
+.vivo .feito li { animation: anota .5s var(--ease-out) both; }
+@keyframes anota { from { opacity: 0; transform: translateY(8px); } }
+
+/* A passagem para a faixa escura: a hachura enche o papel. */
+.hachura { position: relative; height: clamp(180px, 34vh, 320px); overflow: hidden; background: var(--paper); }
+.hachura i { position: absolute; left: -30%; right: -30%; top: 0; bottom: 0; will-change: transform; }
+.hachura i:nth-child(1) { background: repeating-linear-gradient(-20deg, var(--ink) 0 1.4px, transparent 1.4px 9px); }
+.hachura i:nth-child(2) { clip-path: inset(34% 0 0 0); background: repeating-linear-gradient(-20deg, var(--ink) 0 4.2px, transparent 4.2px 9px); }
+.hachura i:nth-child(3) { clip-path: inset(68% 0 0 0); background: repeating-linear-gradient(-20deg, var(--ink) 0 7.4px, transparent 7.4px 9px); }
+
+@media (max-width: 900px) {
+  .abre { grid-template-columns: 1fr; grid-template-areas: "texto" "prancha" "resto"; gap: 6px; align-items: start; padding-top: calc(var(--header-h) + 4px); padding-bottom: 28px; }
+  .abre-texto { display: contents; }
+  .abre h1 { grid-area: texto; font-size: clamp(24px, 6.5vw, 34px); }
+  .abre .igual { display: none; }
+  .resto { grid-area: resto; }
+  .abre .apoio { margin: 16px 0 0; order: 2; }
+  .resto { display: flex; flex-direction: column; }
+  .acoes { order: 1; margin-top: 16px; gap: 4px 22px; }
+  .prancha svg { margin: -6px 0 -10px; }
+  .painel { grid-template-columns: 1fr; gap: 4px; }
+  .pedido { padding: 11px 13px 13px; }
+  .pedido-t { font-size: 17.5px; margin-bottom: 10px; }
+  .feito li { padding: 5px 0; }
+}
+
+.dir-c .band-media { display: none; }
+@media (min-width: 901px) { .dir-c .band-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
+.dir-c .band { padding-top: clamp(48px, 8vh, 90px); }
+@media (prefers-reduced-motion: reduce) { .prancha[data-previa] .pt-g.vez .pt { animation: none; } }
+</style>
+</head>
+<body class="dir-c">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header" data-tone="light">
+  <div class="wrap">
+    <a class="brand" href="../../index.html" aria-label="ATHOMON, página inicial"><svg class="full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-h" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg><svg class="symbol-only" viewBox="12 34 96 52" aria-hidden="true" focusable="false"><defs><mask id="sg-h" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#sg-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></svg></a>
+    <nav class="nav" aria-label="Principal"><ul><li><a href="../../fox.html">FOX</a></li><li><a href="../../seguranca.html">Segurança</a></li><li><a href="../../o-nome.html">O nome</a></li><li class="only-mobile"><a href="../../contato.html">Contato</a></li></ul></nav>
+    <a class="nav-cta" href="../../contato.html">Contato</a>
+  </div>
+</header>
+<main id="conteudo">
+<section class="abre" aria-labelledby="abre-t">
+  <div class="abre-texto">
+    <h1 id="abre-t">A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, <b>com permissão</b> e registro de cada ação.</h1>
+    <p class="igual">Esta página trabalha do mesmo jeito: mostra em pontilhado o que pretende fazer e só passa a tinta quando você autoriza.</p>
+    <div class="resto">
+      <p class="apoio">O produto é a FOX. A FOX roda em produção na Info Missões, provedor de internet por fibra óptica e primeiro parceiro da Athomon.</p>
+      <div class="acoes">
+        <a class="passa" href="../../fox.html">Conhecer a FOX</a>
+        <a class="risco" href="../../seguranca.html">Ver os controles de segurança</a>
+      </div>
+    </div>
+  </div>
+  <figure class="prancha">
+    <svg viewBox="0 0 640 440" role="img" aria-labelledby="prancha-t">
+      <title id="prancha-t">Um núcleo com três órbitas em pontilhado. A cada pedido autorizado, uma parte do desenho é passada a tinta.</title>
+      <defs>
+        <clipPath id="c-nuc"><circle cx="320" cy="226" r="27"/></clipPath>
+        <clipPath id="c-hex"><path transform="translate(196.54 102.54) scale(1.2346)" d="M96,5.07A8,8 0 0 1 104,5.07L180.21,49.07A8,8 0 0 1 184.21,56L184.21,144A8,8 0 0 1 180.21,150.93L104,194.93A8,8 0 0 1 96,194.93L19.79,150.93A8,8 0 0 1 15.79,144L15.79,56A8,8 0 0 1 19.79,49.07Z"/></clipPath>
+      </defs>
+      <!-- proposta, em pontilhado -->
+      <g class="pt-g" data-p="1">
+        <ellipse class="pt" cx="320" cy="226" rx="262" ry="78.6" transform="rotate(-20 320 226)"/>
+        <ellipse class="pt" cx="320" cy="226" rx="190" ry="57" transform="rotate(-20 320 226)"/>
+        <ellipse class="pt" cx="320" cy="226" rx="120" ry="36" transform="rotate(-20 320 226)"/>
+        <circle class="pt" cx="320" cy="226" r="27"/>
+      </g>
+      <g class="pt-g" data-p="2">
+        <circle class="pt" cx="520.3" cy="111.5" r="9"/>
+        <path class="pt" d="M532 88 Q558 92 578 110 M578 110 l-14 -2 M578 110 l-5 -13"/>
+      </g>
+      <g class="pt-g" data-p="3">
+        <path class="pt" d="M320 106 L423.9 166 L423.9 286 L320 346 L216.1 286 L216.1 166 Z"/>
+      </g>
+      <!-- feito, a tinta (os traços são gerados pelo script, com o tremor da mão) -->
+      <g class="t1"><g class="orbs"></g><g clip-path="url(#c-nuc)"><g class="nuc-hach"></g></g><circle class="nuc-cheio" cx="320" cy="226" r="27"/></g>
+      <g class="t2"></g>
+      <g class="t3"></g>
+    </svg>
+    <figcaption class="legenda">Fig. 1 · Em pontilhado, o proposto. A tinta, o autorizado.</figcaption>
+    <div class="painel">
+      <div class="pedido" role="group" aria-labelledby="pedido-t">
+        <p class="pedido-n"><span data-etapa>Pedido 1 de 3</span><span data-estado>aguardando você</span></p>
+        <p class="pedido-t" id="pedido-t" data-texto aria-live="polite">Passar as órbitas a tinta.</p>
+        <div class="pedido-b"><button type="button" data-sim>Autorizar</button><button type="button" data-nao>Negar</button></div>
+      </div>
+      <ol class="feito" aria-label="O que já foi decidido"></ol>
+    </div>
+  </figure>
+</section>
+<div class="hachura" aria-hidden="true"><i></i><i></i><i></i></div>
+<section class="band dark" aria-labelledby="band-t">
+  <div class="wrap band-grid">
+    <div>
+      <div class="fox-lockup"><span data-fox-mark="laranja" data-draw></span>FOX</div>
+      <p class="kicker">Para provedores de internet</p>
+      <h2 id="band-t" data-rise>Pedidos da equipe resolvidos direto no sistema de gestão.</h2>
+      <ul class="funcs" data-stagger><li>Situação financeira do assinante</li><li>Credenciais de conexão (PPPoE)</li><li>Limpeza de MAC</li><li>Sequência de reparo</li><li>Link de pagamento</li></ul>
+      <div class="actions"><a class="btn btn--light" href="../../fox.html">Ver detalhes</a></div>
+    </div>
+    <div class="band-media" data-media data-grow><video autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1">
+      <source src="../../assets/media/ath-09.mp4" type="video/mp4">
+    </video></div>
+  </div>
+</section>
+</main>
+<script src="../../assets/js/site.js" defer></script>
+<script src="../../assets/js/fox.js" defer></script>
+<script>
+/* A prancha em SVG. Um laço só, que só roda enquanto há algo autorizado se movendo ou a rolagem mexendo a hachura.
+   Com movimento reduzido: o pedido de movimento é negado pelo sistema da pessoa, e o resto aparece pronto, sem animar. */
+(() => {
+  "use strict";
+  const d = document, raiz = d.documentElement;
+  raiz.classList.add("js");
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduz) raiz.classList.add("vivo");
+  const NS = "http://www.w3.org/2000/svg";
+  const fig = d.querySelector(".prancha"), svg = fig.querySelector("svg");
+  const el = (t, a, pai) => { const e = d.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (pai) pai.appendChild(e); return e; };
+  const CX = 320, CY = 226, RAIOS = [262, 190, 120], TAU = Math.PI * 2, G = Math.PI / 180;
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const vaivem = (t) => { t = lim(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+  const sai = (t) => 1 - Math.pow(1 - lim(t), 3);
+  const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const ruido = (x, sem) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i + sem * 57.3) * (1 - u) + hash(i + 1 + sem * 57.3) * u) * 2 - 1; };
+
+  /* círculo com o tremor da mão, de semente fixa */
+  function circulo(r, sem) {
+    const N = 90, p = [];
+    for (let i = 0; i < N; i++) { const a = (200 + i * 360 / N) * G, rr = r + ruido(i * .23, sem) * 2.3; p.push([rr * Math.cos(a), rr * Math.sin(a)]); }
+    let s = "";
+    for (let i = 0; i <= N; i++) { const a = p[i % N], b = p[(i + 1) % N], mx = ((a[0] + b[0]) / 2).toFixed(2), my = ((a[1] + b[1]) / 2).toFixed(2); s += i === 0 ? "M" + mx + " " + my : "Q" + a[0].toFixed(2) + " " + a[1].toFixed(2) + " " + mx + " " + my; }
+    return s;
+  }
+  const t1 = svg.querySelector(".t1"), orbs = t1.querySelector(".orbs"), t2 = svg.querySelector(".t2"), t3 = svg.querySelector(".t3");
+  const plano = (inc, ach) => "translate(" + CX + " " + CY + ") rotate(" + inc.toFixed(3) + ") scale(1 " + ach.toFixed(4) + ")";
+  const aneis = RAIOS.map((r, i) => { const g = el("g", { class: "o" + (i + 1), transform: plano(-20, .3) }, orbs); el("path", { class: "tr", d: circulo(r, 41 + i), pathLength: 1 }, g); return g; });
+  const nucHach = t1.querySelector(".nuc-hach");
+  for (let k = -6; k <= 6; k++) el("line", { x1: 280, y1: 226 + k * 7 + 14, x2: 360, y2: 226 + k * 7 - 15 }, nucHach);
+  const ponto = el("circle", { class: "atomo", r: 7.5, opacity: 0 }, t2);
+
+  /* a FOX: seis átomos, as ligações, a hachura e a marca do arquivo real (assets/brand/fox-simbolo-laranja.svg) */
+  const atomos = Array.from({ length: 6 }, () => el("circle", { class: "atomo", r: 6.5, opacity: 0 }, t3));
+  const vert = Array.from({ length: 6 }, (_, k) => { const a = (-90 + 60 * k) * G; return [CX + 120 * Math.cos(a), CY + 120 * Math.sin(a)]; });
+  const ligas = vert.map((v, k) => { const w = vert[(k + 1) % 6]; return el("path", { class: "tr liga", d: "M" + v[0].toFixed(1) + " " + v[1].toFixed(1) + "L" + w[0].toFixed(1) + " " + w[1].toFixed(1), pathLength: 1 }, t3); });
+  const hexHach = el("g", { class: "hex-hach", transform: "translate(-260 0)" }, el("g", { "clip-path": "url(#c-hex)", opacity: 0 }, t3));
+  for (let k = -22; k <= 22; k++) el("line", { x1: 150, y1: 226 + k * 8.5 + 62, x2: 490, y2: 226 + k * 8.5 - 62 }, hexHach);
+  const marca = el("path", { transform: "translate(196.54 102.54) scale(1.2346)", fill: "#E4631F", "fill-rule": "evenodd", opacity: 0, d: "M96,5.07A8,8 0 0 1 104,5.07L180.21,49.07A8,8 0 0 1 184.21,56L184.21,144A8,8 0 0 1 180.21,150.93L104,194.93A8,8 0 0 1 96,194.93L19.79,150.93A8,8 0 0 1 15.79,144L15.79,56A8,8 0 0 1 19.79,49.07Z M104,194.93L103.25,195.31L102.47,195.61L101.66,195.83L100.84,195.96L100,196L99.16,195.96L98.34,195.83L97.53,195.61L96.75,195.31L96,194.93L56.32,172.02L58.48,98.48L70.72,49.52L82.96,71.28L93.84,44.08L114.24,76.72L145.52,94.4L167.28,110.72L142.8,122.96L114.24,129.76L117.86,186.93Z M114.24,95.76L123.76,89.64L136,93.04L125.12,98.48Z" }, t3);
+
+  /* ---------- Os pedidos ---------- */
+  const PEDIDOS = [
+    { texto: "Passar as órbitas a tinta.", curto: "órbitas a tinta" },
+    { texto: "Pôr um átomo em movimento.", curto: "átomo em movimento" },
+    { texto: "Apresentar a FOX.", curto: "a FOX apresentada" }
+  ];
+  const caixa = fig.querySelector(".pedido"), etapa = caixa.querySelector("[data-etapa]"), estado = caixa.querySelector("[data-estado]");
+  const texto = caixa.querySelector("[data-texto]"), botoes = caixa.querySelector(".pedido-b"), lista = fig.querySelector(".feito");
+  const grupos = [1, 2, 3].map((k) => svg.querySelector('.pt-g[data-p="' + k + '"]'));
+  let vez = 0, decisoes = [], anda = false, angPonto = -.52, fox = 0, animas = [], pedido = 0, ultimoQuadro = 0;
+  const hora = () => new Date().toLocaleTimeString("pt-BR", { hour12: false });
+
+  function mostrar() {
+    grupos.forEach((g, k) => { g.classList.toggle("vez", k === vez); g.classList.toggle("feito", decisoes[k] === "sim"); g.classList.toggle("negado", decisoes[k] === "nao" || decisoes[k] === "sistema"); });
+    fig.removeAttribute("data-previa"); fig.removeAttribute("data-nega");
+    if (vez < PEDIDOS.length) {
+      caixa.classList.remove("fim");
+      etapa.textContent = "Pedido " + (vez + 1) + " de " + PEDIDOS.length; estado.textContent = "aguardando você";
+      texto.textContent = PEDIDOS[vez].texto;
+      botoes.innerHTML = '<button type="button" data-sim>Autorizar</button><button type="button" data-nao>Negar</button>';
+    } else {
+      const sim = decisoes.filter((x) => x === "sim").length;
+      caixa.classList.add("fim");
+      etapa.textContent = PEDIDOS.length + " pedidos"; estado.textContent = sim + (sim === 1 ? " autorizado" : " autorizados");
+      texto.textContent = "Nada aqui foi feito sem a sua permissão.";
+      botoes.innerHTML = '<button type="button" data-outra>Refazer os pedidos</button>';
+    }
+  }
+  function anotar(k, como) {
+    const li = d.createElement("li"), q = d.createElement("span"), o = d.createElement("span");
+    q.textContent = hora();
+    o.innerHTML = como === "sim" ? "<b></b> · autorizado por você" : como === "nao" ? "<b></b> · negado por você: nada foi feito" : "<b></b> · negado pelo seu sistema, que pede menos movimento";
+    o.firstChild.textContent = PEDIDOS[k].curto;
+    li.append(q, o); lista.appendChild(li);
+  }
+  function decidir(como) {
+    const k = vez;
+    if (k === 1 && como === "sim" && reduz) como = "sistema";
+    decisoes[k] = como; anotar(k, como);
+    if (como === "sim") [fazer1, fazer2, fazer3][k]();
+    vez++; mostrar();
+  }
+  botoes.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-sim")) decidir("sim");
+    else if (b.hasAttribute("data-nao")) decidir("nao");
+    else refazer();
+    const prox = botoes.querySelector("button"); if (prox) prox.focus({ preventScroll: true });
+  });
+  /* a prévia: passar por Autorizar mostra o que será feito; por Negar, o que deixa de ser */
+  const previa = (e) => { const b = e.target.closest ? e.target.closest("button") : null; fig.toggleAttribute("data-previa", !!b && b.hasAttribute("data-sim")); fig.toggleAttribute("data-nega", !!b && b.hasAttribute("data-nao")); };
+  botoes.addEventListener("pointerover", previa); botoes.addEventListener("focusin", previa);
+  botoes.addEventListener("pointerleave", () => { fig.removeAttribute("data-previa"); fig.removeAttribute("data-nega"); });
+
+  function fazer1() { t1.classList.toggle("sem", reduz); t1.classList.add("on"); }
+  function fazer2() { anda = true; ponto.setAttribute("opacity", 1); pedir(); }
+  function fazer3() {
+    aneis[2].firstChild.style.transition = "none"; aneis[2].firstChild.style.strokeDashoffset = 0;
+    if (reduz) { fox = 1; pintarFox(1); return; }
+    animas.push({ t0: performance.now(), dur: 3600, fn: (u) => { fox = u; pintarFox(u); } });
+    pedir();
+  }
+  function refazer() {
+    vez = 0; decisoes = []; anda = false; fox = 0; animas = []; lista.textContent = "";
+    t1.classList.add("sem"); t1.classList.remove("on"); void t1.getBoundingClientRect(); t1.classList.remove("sem");
+    aneis[2].firstChild.style.transition = ""; aneis[2].firstChild.style.strokeDashoffset = "";
+    ponto.setAttribute("opacity", 0); pintarFox(0); mostrar();
+  }
+
+  /* a FOX, do átomo ao hexágono: u vai de 0 a 1 em 3,6 s, com as etapas se sobrepondo */
+  function pintarFox(u) {
+    const s = u * 3.6;
+    const vira = vaivem((s - .55) / 1.35), inc = -20 * (1 - vira), ach = .3 + .7 * vira;
+    aneis[2].setAttribute("transform", plano(inc, ach));
+    const some = 1 - .7 * vaivem((s - .5) / 1.2);
+    aneis[0].setAttribute("opacity", some); aneis[1].setAttribute("opacity", some);
+    t1.lastElementChild.setAttribute("r", (27 * (1 - vaivem((s - 1.0) / .8))).toFixed(2));
+    nucHach.parentNode.setAttribute("opacity", 1 - lim((s - 1.0) / .5));
+    grupos[0].style.opacity = u > 0 ? (1 - lim(s / .5)) * (decisoes[0] === "sim" ? 0 : .5) : "";
+    const ci = Math.cos(inc * G), si = Math.sin(inc * G);
+    atomos.forEach((a, k) => {
+      const ang = (-90 + 60 * k + 38 * (1 - vira)) * G, ex = 120 * Math.cos(ang), ey = 120 * ach * Math.sin(ang);
+      a.setAttribute("cx", (CX + ex * ci - ey * si).toFixed(2)); a.setAttribute("cy", (CY + ex * si + ey * ci).toFixed(2));
+      a.setAttribute("opacity", (sai((s - k * .07) / .4) * (1 - lim((s - 3.0) / .5))).toFixed(3));
+    });
+    aneis[2].setAttribute("opacity", u > 0 ? (1 - lim((s - 1.9) / .6)).toFixed(3) : 1);
+    ligas.forEach((l, k) => { l.style.strokeDashoffset = (1 - vaivem((s - 1.75 - k * .06) / .55)).toFixed(4); l.setAttribute("opacity", (1 - lim((s - 3.0) / .5)).toFixed(3)); });
+    hexHach.parentNode.setAttribute("opacity", (lim((s - 2.2) / .1) * (1 - lim((s - 3.05) / .5))).toFixed(3));
+    hexHach.setAttribute("transform", "translate(" + (-260 * (1 - sai((s - 2.2) / .8))).toFixed(1) + " 0)");
+    marca.setAttribute("opacity", lim((s - 2.85) / .6).toFixed(3));
+    ponto.setAttribute("opacity", anda ? (1 - .7 * vaivem((s - .5) / 1.2)).toFixed(3) : 0);
+  }
+
+  /* ---------- A hachura da passagem, pela rolagem ---------- */
+  const faixa = d.querySelector(".hachura"), riscos = [...faixa.children];
+  let hTopo = 0, hAlt = 1, H = innerHeight;
+  function medir() { H = innerHeight; const r = faixa.getBoundingClientRect(); hTopo = r.top + scrollY; hAlt = r.height; pintarHachura(); }
+  function pintarHachura() {
+    const p = reduz ? 1 : lim((scrollY + H - hTopo) / (H * .62 + hAlt * .4));
+    riscos.forEach((r, i) => { const q = sai(lim(p * 1.5 - i * .22)); r.style.transform = "translate3d(" + ((i % 2 ? 1 : -1) * (1 - q) * 84).toFixed(2) + "%,0,0)"; });
+  }
+
+  function quadro(agora) {
+    pedido = 0;
+    const dt = Math.min(64, agora - (ultimoQuadro || agora)); ultimoQuadro = agora;
+    for (let i = animas.length - 1; i >= 0; i--) { const a = animas[i], u = lim((agora - a.t0) / a.dur); a.fn(u); if (u >= 1) animas.splice(i, 1); }
+    if (anda) {
+      angPonto += dt / 1000 * TAU / 16;
+      const ex = 262 * Math.cos(angPonto), ey = 78.6 * Math.sin(angPonto), c = Math.cos(-20 * G), s = Math.sin(-20 * G);
+      ponto.setAttribute("cx", (CX + ex * c - ey * s).toFixed(2)); ponto.setAttribute("cy", (CY + ex * s + ey * c).toFixed(2));
+    }
+    pintarHachura();
+    if ((anda || animas.length) && !d.hidden) pedir(); else ultimoQuadro = 0;
+  }
+  function pedir() { if (!pedido) pedido = requestAnimationFrame(quadro); }
+  addEventListener("scroll", pedir, { passive: true });
+  addEventListener("resize", medir);
+  d.addEventListener("visibilitychange", () => { if (!d.hidden) pedir(); });
+  { const ex = 262 * Math.cos(angPonto), ey = 78.6 * Math.sin(angPonto), c = Math.cos(-20 * G), s = Math.sin(-20 * G); ponto.setAttribute("cx", CX + ex * c - ey * s); ponto.setAttribute("cy", CY + ex * s + ey * c); }
+  pintarFox(0); mostrar(); medir();
+})();
+</script>
+</body>
+</html>

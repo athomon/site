@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção B · Atom by atom · ATHOMON</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F4F1">
+<link rel="icon" href="../../assets/brand/icone-athomon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* Direção B — Atom by atom.
+   A primeira tela se monta átomo por átomo: uma gravura em pontilhado de um núcleo com órbitas, tinta sobre papel.
+   Os primeiros átomos chegam um a um, numerados; depois a contagem dispara. O cursor tira átomos do lugar e eles voltam. */
+.dir-b main { animation: none; }
+.atomos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: none; }
+.js .atomos { display: block; }
+
+.abre { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: calc(var(--header-h) + clamp(4px, 2vh, 24px)) var(--gutter) clamp(32px, 6vh, 60px); }
+.lema { position: relative; z-index: 0; margin: 0; font: 300 clamp(70px, 12.6vw, 204px)/.86 var(--serif); letter-spacing: -.045em; color: var(--ink); white-space: nowrap; margin-left: -.04em; }
+.abre-base { position: relative; z-index: 2; grid-row: 3; display: grid; grid-template-columns: minmax(0, 560px) 1fr; align-items: end; gap: 32px; }
+.abre h1 { font: 400 clamp(21px, 1.95vw, 30px)/1.27 var(--serif); letter-spacing: -.012em; margin: 0; text-wrap: pretty; }
+.abre .apoio { font: 400 clamp(16.5px, 1.25vw, 19px)/1.5 var(--serif); color: var(--muted); margin: 16px 0 clamp(22px, 3.4vh, 34px); max-width: 31em; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; font-family: var(--sans); }
+
+/* O botão leva um átomo em órbita: ao passar, o ponto dá uma volta. Canto quase vivo, tinta cheia. */
+.nucleo { display: inline-flex; align-items: center; gap: 13px; height: 48px; padding: 0 22px 0 16px; background: var(--ink); color: var(--paper); border-radius: 3px; font: 500 16px/1 var(--sans); text-decoration: none; transition: transform .2s var(--ease-out); }
+.nucleo i { position: relative; width: 16px; height: 16px; border: 1px solid rgba(244, 244, 241, .45); border-radius: 50%; flex: none; transition: transform 1s var(--ease-out); }
+.nucleo i::before { content: ""; position: absolute; top: -3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+.nucleo:hover i, .nucleo:focus-visible i { transform: rotate(360deg); }
+.nucleo:active { transform: scale(.97); }
+/* O link sublinha com átomos: uma fileira de pontos que se junta ao passar. */
+.pontos { color: var(--ink); font: 400 16px/1 var(--sans); text-decoration: none; padding: 14px 0 15px; background: radial-gradient(circle, currentColor 1.05px, transparent 1.5px) 0 calc(100% - 8px) / 7px 3px repeat-x; transition: background-size .5s var(--ease-out); }
+.pontos:hover, .pontos:focus-visible { background-size: 3.2px 3px; }
+
+/* A contagem: o instrumento. */
+.conta { display: none; justify-self: end; margin: 0; font: 400 13.5px/1.5 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.js .conta { display: block; }
+.conta b { display: block; font: 300 clamp(40px, 4.6vw, 72px)/1 var(--serif); letter-spacing: -.03em; color: var(--ink); }
+.conta .fora { display: inline-block; min-width: 3.2em; text-align: left; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .abre { padding-top: calc(var(--header-h) + 4px); padding-bottom: 26px; }
+  .lema { font-size: clamp(64px, 21.5vw, 120px); white-space: normal; line-height: .84; }
+  .abre-base { grid-template-columns: 1fr; gap: 0; }
+  .conta { grid-row: 1; justify-self: start; text-align: left; margin-bottom: 14px; font-size: 12.5px; }
+  .conta b { font-size: 34px; display: inline; margin-right: 6px; }
+  .abre h1 { font-size: clamp(19.5px, 5.3vw, 24px); }
+  .abre .apoio { margin: 12px 0 18px; }
+  .acoes { gap: 4px 22px; }
+}
+
+.dir-b .band.dark { position: relative; background: transparent; }
+.dir-b .band::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--ink); }
+.dir-b .band .wrap { position: relative; z-index: 2; }
+.dir-b .band-media { display: none; }
+@media (min-width: 901px) { .dir-b .band-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
+</style>
+</head>
+<body class="dir-b">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header" data-tone="light">
+  <div class="wrap">
+    <a class="brand" href="../../index.html" aria-label="ATHOMON, página inicial"><svg class="full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-h" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg><svg class="symbol-only" viewBox="12 34 96 52" aria-hidden="true" focusable="false"><defs><mask id="sg-h" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#sg-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></svg></a>
+    <nav class="nav" aria-label="Principal"><ul><li><a href="../../fox.html">FOX</a></li><li><a href="../../seguranca.html">Segurança</a></li><li><a href="../../o-nome.html">O nome</a></li><li class="only-mobile"><a href="../../contato.html">Contato</a></li></ul></nav>
+    <a class="nav-cta" href="../../contato.html">Contato</a>
+  </div>
+</header>
+<main id="conteudo">
+<section class="abre" aria-labelledby="abre-t">
+  <p class="lema" lang="en">Atom by atom.</p>
+  <div class="abre-base">
+    <div class="abre-texto">
+      <h1 id="abre-t">A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, com permissão e registro de cada ação.</h1>
+      <p class="apoio">O produto é a FOX. A FOX roda em produção na Info Missões, provedor de internet por fibra óptica e primeiro parceiro da Athomon.</p>
+      <div class="acoes">
+        <a class="nucleo" href="../../fox.html"><i aria-hidden="true"></i>Conhecer a FOX</a>
+        <a class="pontos" href="../../seguranca.html">Ver os controles de segurança</a>
+      </div>
+    </div>
+    <p class="conta" aria-hidden="true"><b data-n>0</b> átomos nesta gravura · fora do lugar: <span class="fora" data-fora>0</span></p>
+  </div>
+</section>
+<canvas class="atomos" aria-hidden="true"></canvas>
+<section class="band dark" aria-labelledby="band-t">
+  <div class="wrap band-grid">
+    <div>
+      <div class="fox-lockup"><span data-fox-mark="laranja" data-draw></span>FOX</div>
+      <p class="kicker">Para provedores de internet</p>
+      <h2 id="band-t" data-rise>Pedidos da equipe resolvidos direto no sistema de gestão.</h2>
+      <ul class="funcs" data-stagger><li>Situação financeira do assinante</li><li>Credenciais de conexão (PPPoE)</li><li>Limpeza de MAC</li><li>Sequência de reparo</li><li>Link de pagamento</li></ul>
+      <div class="actions"><a class="btn btn--light" href="../../fox.html">Ver detalhes</a></div>
+    </div>
+    <div class="band-media" data-media data-grow><video autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1">
+      <source src="../../assets/media/ath-09.mp4" type="video/mp4">
+    </video></div>
+  </div>
+</section>
+</main>
+<script src="../../assets/js/site.js" defer></script>
+<script src="../../assets/js/fox.js" defer></script>
+<script>
+/* Um canvas 2D, um laço só. Cada ponto sai na cor do chão em que está: tinta sobre o papel, gelo sobre a faixa escura
+   (a mistura por diferença em tela cheia custava 19 quadros por segundo sem placa de vídeo; medido em 19/12/2026).
+   Para com a aba escondida; com movimento reduzido, a gravura aparece pronta e parada. */
+(() => {
+  "use strict";
+  const d = document, raiz = d.documentElement;
+  raiz.classList.add("js");
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cv = d.querySelector(".atomos"), c = cv.getContext("2d");
+  const outN = d.querySelector("[data-n]"), outFora = d.querySelector("[data-fora]");
+  const TAU = Math.PI * 2, INCL = -20 * Math.PI / 180, cosI = Math.cos(INCL), sinI = Math.sin(INCL);
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const fmt = (v) => Math.round(v).toLocaleString("pt-BR");
+  let sem = 20261219;
+  const rnd = () => { sem = (sem * 1664525 + 1013904223) >>> 0; return sem / 4294967296; };
+
+  let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, Rs = 0, estreito = null, sy = scrollY, visivel = true, pedido = 0;
+  let NS = 0, NR = 0, N = 0, faixaDoc = 1e9, claros = new Float32Array(0), nClaros = 0;
+  const TINTA = "#0D0F12", GELO = "#F4F4F1", faixa = d.querySelector(".band");
+  let ux, uy, uz, corte, tam, ordem, dx, dy, vx, vy, rAng, rRaio, rAlt, rVel;
+  const primeiros = [];
+  const t0 = performance.now();
+  const LUZ = (() => { const v = [-.56, -.62, .55], m = Math.hypot(...v); return v.map((k) => k / m); })();
+  const ANEIS = [[1.42, .27], [1.74, .33], [2.08, .40]];
+  const GIRO0 = .5, TOMBO = .32, cosT = Math.cos(TOMBO), sinT = Math.sin(TOMBO);
+
+  function gerar() {
+    NS = estreito ? 5200 : 18000; NR = estreito ? 1500 : 3600; N = NS + NR;
+    ux = new Float32Array(NS); uy = new Float32Array(NS); uz = new Float32Array(NS);
+    corte = new Float32Array(N); tam = new Float32Array(N); ordem = new Float32Array(N);
+    dx = new Float32Array(N); dy = new Float32Array(N); vx = new Float32Array(N); vy = new Float32Array(N);
+    rAng = new Float32Array(NR); rRaio = new Float32Array(NR); rAlt = new Float32Array(NR); rVel = new Float32Array(NR);
+    const ouro = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < NS; i++) {
+      const y = 1 - 2 * (i + .5) / NS, r = Math.sqrt(1 - y * y), f = i * ouro + (rnd() - .5) * .5;
+      ux[i] = Math.cos(f) * r; uy[i] = y; uz[i] = Math.sin(f) * r;
+      corte[i] = Math.pow(rnd(), .85);
+      tam[i] = 1.15 + rnd() * rnd() * 2.3;
+    }
+    let k = 0;
+    for (const [raio, parte] of ANEIS) {
+      const q = Math.round(NR * parte);
+      for (let j = 0; j < q && k < NR; j++, k++) {
+        rAng[k] = rnd() * TAU;
+        rRaio[k] = raio * (1 + (rnd() + rnd() + rnd() - 1.5) * .014);
+        rAlt[k] = (rnd() + rnd() - 1) * .012;
+        rVel[k] = .11 / Math.pow(raio, 1.5);
+        tam[NS + k] = 1.1 + rnd() * 1.5;
+      }
+    }
+    /* A ordem de chegada: sorteada. Os seis primeiros são escolhidos na face escura, à vista, longe um do outro. */
+    const idx = Array.from({ length: N }, (_, i) => i);
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const a = idx[i]; idx[i] = idx[j]; idx[j] = a; }
+    for (let i = 0; i < N; i++) ordem[idx[i]] = i;
+    primeiros.length = 0;
+    const cg = Math.cos(GIRO0), sg = Math.sin(GIRO0);
+    for (let i = 0; i < NS && primeiros.length < 6; i += 37) {
+      const x = ux[i] * cg + uz[i] * sg, z0 = -ux[i] * sg + uz[i] * cg, y = uy[i] * cosT - z0 * sinT, z = uy[i] * sinT + z0 * cosT;
+      if (z < .35 || corte[i] > .3) continue;
+      if (x * LUZ[0] + y * LUZ[1] + z * LUZ[2] > .25) continue;
+      if (primeiros.some((p) => Math.hypot(p.x - x, p.y - y) < .42)) continue;
+      primeiros.push({ i, x, y });
+    }
+    primeiros.forEach((p, q) => { const dono = idx[q]; const antiga = ordem[p.i]; ordem[p.i] = q; ordem[dono] = antiga; idx[q] = p.i; idx[antiga] = dono; });
+  }
+
+  function medir() {
+    DPR = Math.min(devicePixelRatio || 1, 1.5);
+    W = innerWidth; H = innerHeight;
+    const e = W < 900;
+    if (e !== estreito) { estreito = e; gerar(); }
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    faixaDoc = faixa ? faixa.getBoundingClientRect().top + scrollY : 1e9;
+    if (claros.length < N * 3) claros = new Float32Array(N * 3);
+    if (estreito) { cx = W * .64; cy = H * .39; Rs = Math.min(W * .235, H * .125); }
+    else { cx = W * .775; cy = H * .49; Rs = Math.min(H * .262, W * .168); }
+    pedir();
+  }
+
+  /* quantos já chegaram: seis de um em um, depois a contagem cresce como juro composto */
+  const CHEGA = [.55, 1.0, 1.4, 1.75, 2.05, 2.3];
+  function chegaram(t) {
+    if (reduz) return N;
+    if (t < CHEGA[5]) { let q = 0; while (q < 6 && t >= CHEGA[q]) q++; return q; }
+    return Math.min(N, 6 * Math.exp((t - CHEGA[5]) * (Math.log(N / 6) / 4.9)));
+  }
+
+  let mx = -9999, my = -9999, mAtivo = 0, mVel = 0;
+  addEventListener("pointermove", (e) => { mVel = Math.min(60, Math.hypot(e.clientX - mx, e.clientY - my)); mx = e.clientX; my = e.clientY; mAtivo = performance.now(); pedir(); }, { passive: true });
+  addEventListener("pointerdown", (e) => { mx = e.clientX; my = e.clientY; mVel = 60; mAtivo = performance.now(); pedir(); }, { passive: true });
+  addEventListener("scroll", () => { sy = scrollY; pedir(); }, { passive: true });
+
+  let mostradoN = -1, mostradoFora = -1;
+  function quadro(agora) {
+    pedido = 0;
+    if (!visivel) return;
+    const t = (agora - t0) / 1000;
+    const p = lim(sy / (H * 1.1));
+    const nasc = chegaram(t);
+    const giro = reduz ? GIRO0 : GIRO0 + t * .05 + sy * .0021;
+    const cg = Math.cos(giro), sg = Math.sin(giro);
+    const achat = .3 + .5 * p * p * (3 - 2 * p), cosF = Math.sqrt(1 - achat * achat);
+    const R = Rs * (1 + .1 * p), ox = cx, oy = cy - sy * (estreito ? .8 : .1);
+    const RM = estreito ? 70 : 120, RM2 = RM * RM, mouse = agora - mAtivo < 900, forcaM = .9 + mVel * .09;
+    mVel *= .9;
+    const pop = 1 + nasc * .07;
+    let fora = 0, vivo = false;
+
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const yFaixa = faixaDoc - sy;
+    nClaros = 0;
+    c.fillStyle = TINTA;
+    for (let i = 0; i < N; i++) {
+      /* a mola: quem saiu do lugar volta para ele */
+      if (dx[i] !== 0 || dy[i] !== 0 || vx[i] !== 0 || vy[i] !== 0) {
+        vx[i] = (vx[i] - dx[i] * .05) * .86; vy[i] = (vy[i] - dy[i] * .05) * .86;
+        dx[i] += vx[i]; dy[i] += vy[i];
+        if (Math.abs(dx[i]) + Math.abs(dy[i]) + Math.abs(vx[i]) + Math.abs(vy[i]) < .04) { dx[i] = dy[i] = vx[i] = vy[i] = 0; }
+        else { vivo = true; if (dx[i] * dx[i] + dy[i] * dy[i] > 4) fora++; }
+      }
+      const o = ordem[i];
+      if (o >= nasc) continue;
+      let x, y, a = 1;
+      if (i < NS) {
+        const x0 = ux[i] * cg + uz[i] * sg, z0 = -ux[i] * sg + uz[i] * cg;
+        const z = uy[i] * sinT + z0 * cosT;
+        if (z <= .02) continue;
+        x = x0; y = uy[i] * cosT - z0 * sinT;
+        const lambert = x * LUZ[0] + y * LUZ[1] + z * LUZ[2];
+        const escuro = (lambert > 0 ? 1 - lambert : 1) * .93 - (lambert < -.55 ? (-.55 - lambert) * .5 : 0);
+        a = (escuro - corte[i]) * 9;
+        if (a <= 0) continue;
+        if (a > 1) a = 1;
+      } else {
+        const k = i - NS, ang = rAng[k] + (reduz ? 0 : t * rVel[k]);
+        const rr = rRaio[k], ex = rr * Math.cos(ang), ez = rr * Math.sin(ang);
+        const ey = ez * achat + rAlt[k] * cosF, z = ez * cosF;
+        x = ex * cosI - ey * sinI; y = ex * sinI + ey * cosI;
+        if (z < 0 && x * x + y * y < 1.02) continue;
+      }
+      let X = ox + x * R + dx[i], Y = oy + y * R + dy[i];
+      if (mouse) {
+        const qx = X - mx, qy = Y - my, q2 = qx * qx + qy * qy;
+        if (q2 < RM2 && q2 > .01) { const q = Math.sqrt(q2), f = (1 - q / RM); vx[i] += qx / q * f * f * forcaM; vy[i] += qy / q * f * f * forcaM; vivo = true; }
+      }
+      if (X < -4 || X > W + 4 || Y < -4 || Y > H + 4) continue;
+      let s = tam[i] * a;
+      const novo = (nasc - o) / pop;
+      if (novo < 1) s *= novo * (2 - novo);
+      /* um retângulo por átomo (o caminho único com milhares de formas custava caro sem placa de vídeo); os maiores levam dois, em cruz, e leem como redondos */
+      if (Y >= yFaixa) { claros[nClaros++] = X; claros[nClaros++] = Y; claros[nClaros++] = s; continue; }
+      if (s < 2.3) c.fillRect(X - s / 2, Y - s / 2, s, s);
+      else { const m = s * .62; c.fillRect(X - s / 2, Y - m / 2, s, m); c.fillRect(X - m / 2, Y - s / 2, m, s); }
+    }
+    c.fillStyle = GELO;
+    for (let j = 0; j < nClaros; j += 3) {
+      const X = claros[j], Y = claros[j + 1], s = claros[j + 2];
+      if (s < 2.3) c.fillRect(X - s / 2, Y - s / 2, s, s);
+      else { const m = s * .62; c.fillRect(X - s / 2, Y - m / 2, s, m); c.fillRect(X - m / 2, Y - s / 2, m, s); }
+    }
+    c.fillStyle = TINTA;
+
+    /* os seis primeiros, numerados, enquanto a contagem ainda é pequena */
+    const apaga = reduz ? 0 : 1 - lim((t - 3.1) / .9);
+    if (apaga > 0) {
+      c.font = "500 12px Jost, system-ui, sans-serif"; c.textBaseline = "middle"; c.lineWidth = 1; c.strokeStyle = TINTA;
+      for (let q = 0; q < primeiros.length && q < nasc; q++) {
+        const i = primeiros[q].i;
+        const x0 = ux[i] * cg + uz[i] * sg, z0 = -ux[i] * sg + uz[i] * cg;
+        const X = ox + x0 * R + dx[i], Y = oy + (uy[i] * cosT - z0 * sinT) * R + dy[i];
+        const ap = lim((t - CHEGA[q]) / .35) * apaga;
+        c.globalAlpha = ap;
+        c.beginPath(); c.arc(X, Y, 2.6, 0, TAU); c.fill();
+        c.globalAlpha = ap * .7;
+        c.beginPath(); c.moveTo(X + 6, Y - 6); c.lineTo(X + 6 + 20 * ap, Y - 6 - 20 * ap); c.stroke();
+        c.fillText(String(q + 1), X + 30, Y - 31);
+      }
+      c.globalAlpha = 1;
+    }
+
+    /* o acento: um ponto só, maior, viajando na órbita de fora */
+    const viaja = reduz ? 1 : lim((t - 6.4) / .8);
+    if (viaja > 0) {
+      const ang = -.7 + (reduz ? 0 : t * TAU / 30), rr = ANEIS[2][0];
+      const ex = rr * Math.cos(ang), ez = rr * Math.sin(ang), ey = ez * achat, z = ez * cosF;
+      const x = ex * cosI - ey * sinI, y = ex * sinI + ey * cosI;
+      if (!(z < 0 && x * x + y * y < 1.02)) { c.fillStyle = oy + y * R >= yFaixa ? GELO : TINTA; c.beginPath(); c.arc(ox + x * R, oy + y * R, 5 * viaja, 0, TAU); c.fill(); }
+    }
+
+    const nMostra = Math.floor(nasc);
+    if (nMostra !== mostradoN) { mostradoN = nMostra; outN.textContent = fmt(nMostra); }
+    if (fora !== mostradoFora) { mostradoFora = fora; outFora.textContent = fmt(fora); }
+
+    if (!reduz) pedir();
+    else if (vivo) pedir();
+  }
+  function pedir() { if (!pedido && visivel) pedido = requestAnimationFrame(quadro); }
+
+  d.addEventListener("visibilitychange", () => { visivel = !d.hidden; pedir(); });
+  addEventListener("resize", medir);
+  medir();
+})();
+</script>
+</body>
+</html>
