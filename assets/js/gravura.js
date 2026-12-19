@@ -128,5 +128,62 @@
     return { pedir, adianta(s) { t += s; }, refaz() { if (mede()) { ant = 0; pedir(); } } };
   }
 
-  window.Gravura = { TAU, INCL, lim, suave, mistura, trecho, semente, ruido, traco, malha, palco };
+  /* ---------- Peças prontas que as páginas usam ---------- */
+  const vai = (v) => 1 - Math.pow(1 - lim(v), 3), CX = Math.cos(INCL), SX = Math.sin(INCL);
+  /* pontilhado: pontos que nunca se encostam, do mais espaçado ao mais junto; a ordem serve de limiar do tom. dentro(x, y) diz se cabe ali */
+  function pontilho(x0, y0, w, h, fim, dentro, rnd) {
+    const cel = fim, gw = Math.ceil(w / cel) + 1, gh = Math.ceil(h / cel) + 1, g = new Int32Array(gw * gh).fill(-1), prox = [], P = [];
+    for (let r = fim * 4; ; r = Math.max(fim, r * .78)) {
+      const n = Math.min(70000, Math.round(w * h / (r * r) * 2.2)), q = Math.ceil(r / cel), r2 = r * r;
+      for (let i = 0; i < n; i++) {
+        const x = x0 + rnd() * w, y = y0 + rnd() * h; if (!dentro(x, y)) continue;
+        const a = (x - x0) / cel | 0, b = (y - y0) / cel | 0; let livre = true;
+        for (let j = Math.max(0, b - q); livre && j <= b + q && j < gh; j++) for (let k = Math.max(0, a - q); livre && k <= a + q && k < gw; k++) for (let m = g[j * gw + k]; m >= 0; m = prox[m]) { const dx = P[m][0] - x, dy = P[m][1] - y; if (dx * dx + dy * dy < r2) { livre = false; break; } }
+        if (livre) { prox.push(g[b * gw + a]); g[b * gw + a] = P.length; P.push([x, y]); }
+      }
+      if (r <= fim) return P;
+    }
+  }
+  /* uma forma que chega varrendo no sentido do trilho: pts = [x, y, x, y...] */
+  function varredura(pts, passo, rnd, cor = 0, dura = .42) {
+    const n = pts.length / 2, d = new Float32Array(n * 6); let a = 1e9, b = -1e9; for (let i = 0; i < n; i++) { const v = pts[i * 2] * CX + pts[i * 2 + 1] * SX; a = Math.min(a, v); b = Math.max(b, v); }
+    for (let i = 0; i < n; i++) { const x = pts[i * 2], y = pts[i * 2 + 1]; d.set([x, y, (x * CX + y * SX - a) / (b - a || 1) * dura + rnd() * .13 - .28, 80 + rnd() * 320, .9 + rnd() * .2, rnd() * TAU], i * 6); }
+    return (P, t, { dx = 0, dy = 0, alfa = 1, tam = passo * .7 } = {}) => {
+      for (let j = 0; j < d.length; j += 6) { const w = lim((t - d[j + 2]) / .55); if (w <= 0) continue; const f = 1 - vai(w); P.ponto(d[j] + dx - CX * d[j + 3] * f, d[j + 1] + dy - SX * d[j + 3] * f, tam * d[j + 4] * (1 + .13 * Math.sin(d[j] * .011 + d[j + 1] * .006 - t * 1.3 + d[j + 5] * .16)), (w < .1 ? w * 10 : 1) * alfa, cor); }
+    };
+  }
+  /* uma chapa só, que se redesenha: os mesmos pontos passam de uma forma para outra.
+     formas[k](add, W, H, rnd) põe pontos com add(x, y, tamanho, opacidade, cor); vivas[k](P, t, u, W, H), se houver, desenha por cima o que se mexe */
+  function chapa(cv, { formas, vivas = [], grande = false, dura = .85 }) {
+    let F, N = 0, at, de, atraso, k = 0, u = 1, tk = 0, api, WW, HH, nasceu = false;
+    const vale = (i, j, w) => { const e = suave((w - atraso[i] * .38) / .62), b = F[k], c = 4 * e * (1 - e); at[j] = de[j] + (b[j] - de[j]) * e + c * 22 * CX; at[j + 1] = de[j + 1] + (b[j + 1] - de[j + 1]) * e + c * 70 * (atraso[i] - .5); at[j + 2] = de[j + 2] + (b[j + 2] - de[j + 2]) * e; at[j + 3] = de[j + 3] + (b[j + 3] - de[j + 3]) * e; };
+    const pronto = palco(cv, {
+      grande,
+      medir(W, H) {
+        WW = W; HH = H; const rnd = semente(20261219), L = formas.map((f) => { const l = []; f((x, y, s, a = 1, c = 0) => l.push([x, y, s, a, c]), W, H, semente(77)); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; });
+        N = Math.max(...L.map((l) => l.length)); F = L.map((l) => { const v = new Float32Array(N * 5); for (let i = 0; i < N; i++) { const o = l[i % l.length]; v.set(i < l.length ? o : [o[0], o[1], 0, o[3], o[4]], i * 5); } return v; });
+        atraso = Float32Array.from({ length: N }, rnd); at = F[k].slice(); de = F[k].slice(); u = 1;
+        if (!nasceu) { nasceu = true; for (let i = 0; i < N; i++) { const d = 120 + rnd() * 300; de[i * 5] -= CX * d; de[i * 5 + 1] -= SX * d; de[i * 5 + 2] *= .6; de[i * 5 + 3] = 0; } u = .12; }
+      },
+      quadro(P, t, dt) {
+        u = raiz.classList.contains("quieta") ? 1 : Math.min(1, u + (dt || .016) / dura); tk += dt; const cor = F[k];
+        for (let i = 0, j = 0; i < N; i++, j += 5) { if (u < 1 || at[j + 2] !== cor[j + 2]) vale(i, j, u); if (at[j + 2] > .2) P.ponto(at[j], at[j + 1], at[j + 2] * (1 + .12 * Math.sin(at[j] * .012 + at[j + 1] * .007 - t * 1.3)), at[j + 3], u > .5 ? cor[j + 4] : 0); }
+        if (vivas[k]) vivas[k](P, tk, lim((u - .55) / .45), WW, HH);
+        return true;
+      },
+      parado: () => u >= 1 && !vivas[k]
+    }).then((r) => (api = r));
+    return { pronto, vira(n) { if (n === k || !F) return k = n; de.set(at); k = n; u = 0; tk = 0; if (api) api.pedir(); } };
+  }
+  /* as cenas abaixo da primeira tela só são preparadas quando se aproximam */
+  function perto(el, f, folga = "30% 0px") { if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); f(el); } }, { rootMargin: folga }); o.observe(el); }
+  /* dá a classe "viva" a cada linha quando ela chega à tela */
+  function avivar(sel) { const o = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("viva"); o.unobserve(e.target); } }, { rootMargin: "0px 0px -12% 0px" }); document.querySelectorAll(sel).forEach((el) => o.observe(el)); }
+  function fundo(cv, W, H, n, s = 88) { /* os traços à mão e as poucas estrelas */
+    const D = Math.min(devicePixelRatio || 1, 1.5), b = cv.getContext("2d"), r = semente(s); cv.width = Math.round(W * D); cv.height = Math.round(H * D); b.setTransform(D, 0, 0, D, 0, 0); b.fillStyle = "#F4F4F1";
+    for (let i = 0; i < 9; i++) { b.globalAlpha = .4 + r() * .35; b.beginPath(); b.arc(r() * W, r() * H, .9 + r() * .8, 0, TAU); b.fill(); }
+    for (let i = 0; i < n; i++) { const y = (i + .2 + r() * .6) / n * (H + W * .37), x0 = r() * W * .5 - 40, x1 = x0 + W * (.35 + r() * .6); traco(b, x0, y + x0 * SX / CX, x1, y + x1 * SX / CX, { larg: .9 + r() * .6, alfa: .16 + r() * .24, falha: .36 + r() * .1, id: i + s }); }
+  }
+
+  window.Gravura = { TAU, INCL, CX, SX, lim, suave, vai, mistura, trecho, semente, ruido, traco, malha, pontilho, varredura, chapa, perto, avivar, fundo, palco };
 })();
