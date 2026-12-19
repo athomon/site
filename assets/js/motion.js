@@ -112,6 +112,9 @@
   const dome = document.querySelector("[data-dome]");
   const card = document.querySelector("[data-grow]");
   const cardMedia = card && card.querySelector("video, img");
+  /* longe da tela, o cartão nem é medido: medir obriga o navegador a montar a seção antes da hora */
+  let cardPerto = false;
+  if (card) new IntersectionObserver(([e]) => { cardPerto = e.isIntersecting; }, { rootMargin: "60% 0px" }).observe(card);
   const pageTop = document.querySelector(".page-top");
   const pageTopInner = pageTop && pageTop.querySelector("[data-drift]");
   const figures = [...document.querySelectorAll("[data-parallax]")];
@@ -159,7 +162,7 @@
     }
 
     /* Cartão de vídeo cresce até ocupar a largura */
-    if (card) {
+    if (card && cardPerto) {
       const r = card.getBoundingClientRect();
       const t = easeOut(clamp(1 - (r.top - vh * .2) / (vh * .8)));
       card.style.transform = `scale(${lerp(.86, 1, t).toFixed(4)})`;

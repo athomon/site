@@ -19,10 +19,11 @@ Usados: ath-09.mp4 (cartão de vídeo na página FOX), ath-06.jpg e ath-20.jpg (
 Descartados: ath-03/ath-10 (tom alaranjado, fora da paleta), ath-08/ath-13 (quase preto, o fundo de órbitas faz esse papel),
 ath-12 (34 MB, pesado demais para fundo), ath-02 e ath-15 (o ath-09 já cobre a esfera; o ath-15 não fecha o loop).
 
-## Abertura
-A página inicial abre com a animação PROTEGER (`assets/abertura/proteger.svg`): o verbo em quatro línguas (português, inglês, francês e latim), cada uma sobre uma pintura, e no fim a logo da Athomon. Dura 2,9 s (os últimos 0,9 s são a passagem lenta da logo para a página), tem o botão Pular desde o início e sai também com Esc, clique, rolagem ou Tab.
-Toca uma vez por visita (sessionStorage) e só quando a visita começa pela página inicial; não toca com movimento reduzido. O estilo e o script ficam no próprio `index.html`, para a camada existir antes do primeiro quadro sem atrasar a página.
-O SVG sai do gerador `fox-protect-yourself-build.py` com `--variant athomon` (fora deste repositório); não editar à mão.
+## Primeira tela
+A página inicial abre com a marca se formando, e a rolagem conta uma sequência só, com os mesmos pontos: as letras se recolhem no símbolo, o símbolo cresce e vira gravura em pontilhado, a luz dá a volta, e o texto sobre a Athomon aparece na noite dela. Vem das direções A e B de `direcoes-6/`.
+O código está em `assets/js/entrada.js`; o estilo, no `index.html`. Com placa de vídeo desenha em WebGL; sem ela, direto nos pixels. Com movimento reduzido, a marca formada e a gravura ficam paradas. Sem JavaScript, ficam a logo do arquivo, o menu e o texto.
+Ao mudar o `entrada.js`, troque o `?v=` dele no `index.html`.
+A abertura PROTEGER saiu da página em 19/12/2026; o arquivo continua em `assets/abertura/proteger.svg`.
 
 ## Ver no PC
 Abrir o index.html direto funciona, mas as transições entre páginas só aparecem servido por http

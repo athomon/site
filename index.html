@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATHOMON · Inteligência Superior</title>
 <meta name="description" content="A Athomon desenvolve assistentes de inteligência artificial que consultam dados, executam tarefas autorizadas e registram cada ação, integrados aos sistemas da empresa.">
-<meta name="theme-color" content="#F4F4F1">
+<meta name="theme-color" content="#0D0F12">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ATHOMON">
 <meta property="og:title" content="ATHOMON · Inteligência Superior">
@@ -21,75 +21,61 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function (c) { c.add("cena"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) c.add("quieta"); if ("onpagereveal" in window) c.add("vt"); })(document.documentElement.classList)</script>
 <link rel="stylesheet" href="assets/css/site.css?v=390cfc09">
 <style>
-/* Abertura PROTEGER: uma camada por cima da página, que carrega normalmente por baixo. Só existe quando o script abaixo a cria. */
-.abertura { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0D0F12; cursor: pointer; transition: opacity .9s cubic-bezier(.65, 0, .35, 1); }
-.abertura.is-saindo { opacity: 0; pointer-events: none; }
-.abertura.is-pulada { transition-duration: .3s; } /* quem pulou não espera: sai rápido */
-.abertura img { display: block; width: 100%; max-width: none; height: auto; max-height: 100vh; object-fit: contain; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
-@media (max-aspect-ratio: 1/1) { .abertura img { width: 130%; } }
-.abertura button { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); height: 44px; padding: 0 20px; border: 1px solid #2A2E35; border-radius: 10px; background: #0D0F12; color: #F4F4F1; font: 500 13px/1 "Jost", system-ui, sans-serif; letter-spacing: .16em; text-indent: .16em; text-transform: uppercase; cursor: pointer; transition: border-color .2s; }
-.abertura button:hover { border-color: #F4F4F1; }
-.abertura button:focus-visible { outline: 2px solid #F4F4F1; outline-offset: 3px; }
-html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
-/* Arte do topo: a Origem-Athomon (assets/origem). Mesma proporção da peça (8 por 3); os cantos arredondados são os do SVG. */
-.origem-art { display: block; width: 100%; aspect-ratio: 8 / 3; border-radius: 1.72% / 4.58%; overflow: hidden; background: #000; }
-.origem-art object, .origem-art video, .origem-art img { display: block; width: 100%; height: 100%; }
+/* A primeira tela (assets/js/entrada.js). Sem JavaScript, fica a logo do arquivo, a ação e o texto, na ordem. Com ele, a classe "cena" liga a sequência; "quieta" é o movimento reduzido. */
+html { background: #0D0F12; }
+.entrada { position: relative; color: var(--paper); background: linear-gradient(transparent calc(100% - 240px), var(--ink)), var(--ink) url(assets/entrada/grao.png) 0 0 / 360px; } /* o grão se apaga no fim, para não deixar uma linha na faixa seguinte */
+.entrada h1, .entrada h2, .entrada p { margin: 0; }
+.cenario { display: none; }
+.palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.palco .chapa { visibility: hidden; }
+.abre { position: relative; height: 100vh; height: 100svh; min-height: 560px; }
+.nome { position: absolute; left: 4vw; right: 4vw; top: 50%; transform: translateY(-50%); }
+.nome img { width: 100%; height: auto; }
+.cena .nome img { visibility: hidden; }
+.pe { position: absolute; right: calc(4vw + 92vw * .005); top: calc(50% + 92vw * .0487 + clamp(30px, 5.4vh, 56px)); }
+/* a ação: uma fileira de pontos que se fecha num traço */
+.acao { display: inline-flex; align-items: center; min-height: 48px; font: 500 17px/1 var(--sans); text-decoration: none; white-space: nowrap; background: radial-gradient(circle, var(--paper) 1.2px, transparent 1.7px) 0 calc(100% - 6px) / 8px 4px repeat-x; transition: background-size .5s var(--ease-out); }
+.acao:hover, .acao:focus-visible { background-size: 2.6px 4px; }
+.acao:active { transform: translateY(1px); }
+.fala { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-content: center; padding: var(--header-h) var(--gutter); text-align: center; }
+.fala-texto > * { max-width: 560px; margin-inline: auto; text-wrap: pretty; }
+.frase { font: 400 clamp(23px, 2.1vw, 32px)/1.24 var(--serif); letter-spacing: -.014em; }
+.fala-texto .apoio { margin-top: 24px; max-width: 460px; font: 400 clamp(17px, 1.3vw, 19px)/1.55 var(--serif); color: #B9BDC3; }
+/* a cena: o palco fica preso na tela enquanto a rolagem conta a sequência */
+.cena .cenario { display: block; position: absolute; inset: 0; pointer-events: none; }
+.palco { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.cena .entrada { height: 340vh; height: 340svh; }
+.cena .fala { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+.cena .fala-texto span { opacity: 0; }
+.cena:not(.com-frase) .frase, .cena:not(.com-texto) .apoio { content-visibility: hidden; }
+.cena .acao { opacity: 0; }
+.cena.partiu .acao { animation: acao-chega .45s .85s var(--ease-out) both; }
+@keyframes acao-chega { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.quieta .palco { position: relative; height: 100%; }
+.quieta .entrada { height: auto; }
+.quieta .fala { position: relative; height: auto; }
+.quieta .acao, .quieta.partiu .acao { opacity: 1; animation: none; }
+/* o menu por cima da cena: à vista desde o começo, sem vidro e sem fio; a marca dele espera a grande se desfazer */
+.page-home .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.page-home .site-header.is-solid[data-tone="dark"] { background: rgba(13, 15, 18, .94) url(assets/entrada/grao.png) 0 0 / 360px; border-bottom-color: transparent; }
+.cena .page-home .brand { opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.cena .page-home .com-marca .brand { opacity: 1; visibility: visible; }
+html:not(.vt) .page-home main { animation: none; }
+/* o que está abaixo só é montado quando se aproxima: a marca aparece antes */
+.page-home main > section:not(.entrada), .page-home .site-footer { content-visibility: auto; contain-intrinsic-size: auto 800px; }
+@media (max-width: 760px) {
+  .nome { left: 16px; right: auto; top: calc(var(--header-h) + 8px); bottom: 24px; transform: none; aspect-ratio: 155 / 1591.4; }
+  .nome img { position: absolute; left: 0; bottom: 0; width: calc(100svh - var(--header-h) - 32px); max-width: none; transform: rotate(-90deg); transform-origin: 0 100%; margin-left: calc((100svh - var(--header-h) - 32px) * .0974); }
+  .pe { right: 20px; top: auto; bottom: 24px; }
+}
 </style>
 </head>
 <body class="page-home">
-<script>
-/* Abertura PROTEGER (assets/abertura/proteger.svg): toca uma vez por visita, e só quando a visita começa por esta página.
-   Não toca com movimento reduzido. Não trava nada: a página carrega por baixo, e rolar, tabular, clicar ou Esc tiram a abertura. */
-(function () {
-  var d = document, raiz = d.documentElement, CHAVE = "athomon:abertura", visto = false;
-  try { visto = !!sessionStorage.getItem(CHAVE); sessionStorage.setItem(CHAVE, "1"); } catch (e) {}
-  var deDentro = d.referrer.indexOf(location.origin + "/") === 0; /* veio de outra página do site */
-  if (visto || deDentro || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  var camada = d.createElement("div"), filme = new Image(), pular = d.createElement("button");
-  var tema = d.querySelector('meta[name="theme-color"]'), corTema = tema && tema.content;
-  var fim, limite, saiu = false;
-  camada.className = "abertura";
-  filme.alt = ""; filme.width = 1280; filme.height = 480;
-  pular.type = "button"; pular.textContent = "Pular"; pular.setAttribute("aria-label", "Pular a abertura");
-  camada.append(filme, pular);
-  d.body.prepend(camada);
-  raiz.classList.add("abertura-on");
-  if (tema) tema.content = "#0D0F12";
-
-  function sair(pulou) { /* no fim do filme, some devagar, para o escuro não virar claro de uma vez; pulada, some rápido */
-    if (saiu) return;
-    saiu = true;
-    clearTimeout(fim); clearTimeout(limite);
-    d.removeEventListener("keydown", tecla);
-    d.removeEventListener("focusin", foco);
-    removeEventListener("scroll", sair);
-    raiz.classList.remove("abertura-on");
-    if (tema) tema.content = corTema;
-    if (pulou) camada.classList.add("is-pulada");
-    camada.classList.add("is-saindo");
-    setTimeout(function () { camada.remove(); }, pulou ? 350 : 950);
-  }
-  function tecla(e) { if (e.key === "Escape") sair(true); }
-  function foco(e) { if (!camada.contains(e.target)) sair(true); }
-  function tocar() {
-    filme.onload = function () { clearTimeout(limite); fim = setTimeout(sair, 2000); }; /* a logo entra aos 1,5 s; aos 2 s começa a sumir, devagar, e aos 2,9 s só resta a página */
-    filme.onerror = sair;
-    filme.src = "assets/abertura/proteger.svg";
-    limite = setTimeout(sair, 1500); /* conexão lenta: se o filme não chegou em 1,5 s, segue para a página */
-  }
-
-  camada.addEventListener("click", sair);
-  d.addEventListener("keydown", tecla);
-  d.addEventListener("focusin", foco);
-  addEventListener("scroll", sair, { passive: true });
-  if (d.hidden) d.addEventListener("visibilitychange", tocar, { once: true }); else tocar();
-})();
-</script>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="site-header" data-tone="light">
+<header class="site-header" data-tone="dark">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="ATHOMON, página inicial"><svg class="full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-h" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg><svg class="symbol-only" viewBox="12 34 96 52" aria-hidden="true" focusable="false"><defs><mask id="sg-h" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#sg-h)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></svg></a>
     <nav class="nav" aria-label="Principal"><ul><li><a href="fox.html">FOX</a></li><li><a href="seguranca.html">Segurança</a></li><li><a href="o-nome.html">O nome</a></li><li class="only-mobile"><a href="contato.html">Contato</a></li></ul></nav>
@@ -97,42 +83,16 @@ html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
   </div>
 </header>
 <main id="conteudo">
-<section class="hero2">
-  <div class="wrap hero2-grid">
-    <div class="hero2-copy">
-      <h1 data-rise>Inteligência artificial que trabalha dentro dos sistemas da empresa.</h1>
-      <p class="lead in d3">Assistentes que consultam dados, executam tarefas autorizadas e registram cada ação. Em operação na Info Missões, provedor de internet por fibra óptica e parceira direta da Athomon.</p>
-      <div class="actions in d3"><a class="btn" href="fox.html">Conhecer a FOX</a><a class="btn btn--line" href="seguranca.html">Controles de segurança</a></div>
-    </div>
-    <figure class="instrument" aria-hidden="true">
-      <div class="origem-art">
-        <object data="assets/origem/origem-athomon.svg" type="image/svg+xml" tabindex="-1">
-          <video muted loop playsinline preload="none" width="1280" height="480" poster="assets/origem/origem-athomon-final.png">
-            <source src="assets/origem/origem-athomon.webm" type="video/webm">
-            <source src="assets/origem/origem-athomon.mp4" type="video/mp4">
-            <img src="assets/origem/origem-athomon-final.png" alt="" width="1280" height="480">
-          </video>
-        </object>
-      </div>
-      <figcaption>Fig. 1 · Núcleo e órbita</figcaption>
-    </figure>
-    <script>
-    /* Reserva da arte do topo: o SVG animado é o normal. Se ele não carregar, o vídeo toca no lugar dele (nunca com movimento reduzido); sem vídeo, aparece o PNG do quadro final. */
-    (function () {
-      var o = document.querySelector(".origem-art object"), v = o && o.querySelector("video");
-      if (!v) return;
-      o.addEventListener("error", function () { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(function () {}); });
-    })();
-    </script>
+<section class="entrada dark" aria-label="Athomon">
+  <div class="cenario" aria-hidden="true"><div class="palco"><canvas class="trilhos"></canvas><canvas class="chapa"></canvas><canvas class="pontos"></canvas></div></div>
+  <div class="abre">
+    <h1 class="nome"><img src="assets/brand/logo-horizontal-branco.svg" width="1591" height="155" alt="ATHOMON"></h1>
+    <div class="pe"><a class="acao" href="fox.html">Conhecer a FOX</a></div>
   </div>
-  <div class="wrap">
-    <dl class="facts" data-stagger>
-      <div><dt>Produto</dt><dd><span class="fox-lockup"><span data-fox-mark="laranja"></span>FOX</span></dd></div>
-      <div><dt>Parceira</dt><dd>Info Missões</dd></div>
-      <div><dt>Integração</dt><dd>IXC Soft, por API</dd></div>
-      <div><dt>Canais</dt><dd>Telegram; WhatsApp em construção</dd></div>
-    </dl>
-  </div>
+  <div class="fala"><div class="fala-texto">
+    <h2 class="frase">A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, com permissão e registro de cada ação.</h2>
+    <p class="apoio">O produto é a FOX. A FOX roda em produção na Info Missões, provedor de internet por fibra óptica e primeiro parceiro da Athomon.</p>
+  </div></div>
 </section>
 
 <section class="band dark" aria-labelledby="band-t">
@@ -183,11 +143,12 @@ html.abertura-on { scrollbar-color: #2A2E35 #0D0F12; }
       <div><h4>Empresa</h4><ul><li><a href="o-nome.html">O nome</a></li><li><a href="contato.html">Contato</a></li><li><a href="mailto:murilo@athomon.com">murilo@athomon.com</a></li></ul></div>
     </div>
     <div class="foot-mark" aria-hidden="true"><svg class="full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><mask id="gap-f" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask></defs><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="currentColor" stroke-width="8" mask="url(#gap-f)"/><circle cx="60" cy="60" r="22" fill="currentColor"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="currentColor"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></svg></div>
-    <div class="legal"><span>&copy; <span id="year">2026</span> Athomon</span><span lang="en">Think Higher.</span></div>
+    <div class="legal"><span>&copy; <span id="year">2026</span> Athomon</span><span lang="en">Atom by atom.</span></div>
   </div>
 </footer>
+<script src="assets/js/entrada.js?v=1bf8128d" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
 <script src="assets/js/site.js?v=c924983e" defer></script>
-<script src="assets/js/motion.js?v=ffa8a82c" defer></script>
+<script src="assets/js/motion.js?v=7bb6255c" defer></script>
 <script src="assets/js/fox.js?v=77e9936e" defer></script>
 </body>
 </html>
