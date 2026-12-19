@@ -3,21 +3,25 @@
 HTML, CSS e JS puros. Sem build, sem dependências. Publicável no GitHub Pages como está.
 
 ## Páginas
-- index.html: Início (frase de apresentação, destaque da FOX, atualizações, saiba mais)
-- fox.html: FOX (em produção, em desenvolvimento, arquitetura)
+- index.html: Início (a marca se formando, a FOX, a Info Missões, o registro das entregas)
+- fox.html: FOX (o caminho de um pedido, funções, arquitetura)
+- politica-de-agentes.html: Política de agentes responsáveis. O texto é o do PDF em `assets/docs/politica-de-agentes-athomon.pdf`: mudou um, mude o outro, com a versão e a data
 - seguranca.html: Controles de segurança
 - o-nome.html: O nome (ATOM + HOMO)
 - contato.html: Contato
 - 404.html: página de erro
 
-## Mídia
-Os vídeos e imagens do Higgsfield não vêm no projeto. Dê dois cliques em `baixar-midia.bat` uma vez:
-ele baixa para `assets/media` e converte as imagens em JPG leve.
-Enquanto a mídia não estiver baixada, o site busca direto no CDN do Higgsfield (mais pesado).
+## Como as páginas são feitas
+- `assets/css/gravura.css`: a linguagem comum (noite com grão, pontos, menu, rodapé), em `<body class="noite">`.
+- `assets/css/fox.css` (FOX) e `assets/css/paginas.css` (as outras, e a home abaixo da primeira tela).
+- `assets/js/gravura.js`: a oficina dos desenhos em pontos. Desenha em WebGL com placa de vídeo e direto nos pixels sem ela, só à vista.
+- As cenas: `fox-cena.js`, `politica-cena.js`, `paginas-cena.js` (Segurança, O nome, Contato, 404) e `casa-cena.js` (home).
+- Com movimento reduzido, os desenhos ficam parados. Sem JavaScript, fica todo o texto.
+- O laranja só aparece na marca da FOX.
+- Ao mudar um css ou js, troque o `?v=` dele nas páginas.
 
-Usados: ath-09.mp4 (cartão de vídeo na página FOX), ath-06.jpg e ath-20.jpg (O nome), ath-21.jpg (FOX). As animações ficam em assets/js/motion.js.
-Descartados: ath-03/ath-10 (tom alaranjado, fora da paleta), ath-08/ath-13 (quase preto, o fundo de órbitas faz esse papel),
-ath-12 (34 MB, pesado demais para fundo), ath-02 e ath-15 (o ath-09 já cobre a esfera; o ath-15 não fecha o loop).
+## Mídia
+Nenhuma página usa mais os vídeos e imagens do Higgsfield (`assets/media`, `baixar-midia.bat`) nem `motion.js`, `fox.js`, `nome.js` e `home.js`. Os arquivos continuam no repositório.
 
 ## Primeira tela
 A página inicial abre com a marca se formando, e a rolagem conta uma sequência só, com os mesmos pontos: as letras se recolhem no símbolo, o símbolo cresce e vira gravura em pontilhado, a luz dá a volta, e o texto sobre a Athomon aparece na noite dela. Vem das direções A e B de `direcoes-6/`.
@@ -31,4 +35,3 @@ Abrir o index.html direto funciona, mas as transições entre páginas só apare
 
 ## Marca
 Cores e logo seguem `../athomon-site-kit/marca`. Fontes incluídas em assets/fonts (licença OFL): Newsreader (títulos e texto) e Jost (interface e marca).
-O arquivo assets/js/home.js é da v1 e pode ser apagado.
