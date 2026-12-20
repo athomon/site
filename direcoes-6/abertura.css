@@ -1,0 +1,7 @@
+/* Abertura PROTEGER, com as medidas de hoje do index.html. O que muda é a saída: em vez de sumir devagar sobre a página, ela entrega o último quadro. */
+.abertura { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0D0F12; cursor: pointer; }
+.abertura img { display: block; width: 100%; max-width: none; height: auto; max-height: 100vh; object-fit: contain; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+@media (max-aspect-ratio: 1/1) { .abertura img { width: 130%; } }
+.abertura button { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); height: 44px; padding: 0 20px; border: 1px solid #2A2E35; border-radius: 10px; background: #0D0F12; color: #F4F4F1; font: 500 13px/1 "Jost", system-ui, sans-serif; letter-spacing: .16em; text-indent: .16em; text-transform: uppercase; cursor: pointer; transition: border-color .2s; }
+.abertura button:hover { border-color: #F4F4F1; }
+.abertura button:focus-visible { outline: 2px solid #F4F4F1; outline-offset: 3px; }

@@ -1,28 +1,35 @@
 # Site da Athomon (athomon.com)
 
-HTML, CSS e JS puros. Sem build, sem dependências. Publicável no GitHub Pages como está.
+HTML, CSS e JS puros. Sem build. Uma biblioteca só, guardada no repositório: Lenis 1.3.32 (MIT, `assets/js/lenis-LICENSE.txt`). Publicável no GitHub Pages como está.
 
 ## Páginas
-- index.html: Início (frase de apresentação, destaque da FOX, atualizações, saiba mais)
-- fox.html: FOX (em produção, em desenvolvimento, arquitetura)
+- index.html: Início (a marca se formando, a FOX, a Info Missões, o registro das entregas)
+- fox.html: FOX (o caminho de um pedido, funções, arquitetura)
+- politica-de-agentes.html: Política de agentes responsáveis. O texto é o do PDF em `assets/docs/politica-de-agentes-athomon.pdf`: mudou um, mude o outro, com a versão e a data
 - seguranca.html: Controles de segurança
 - o-nome.html: O nome (ATOM + HOMO)
 - contato.html: Contato
 - 404.html: página de erro
 
+## Como as páginas são feitas
+- `assets/css/gravura.css`: a linguagem comum (noite com grão, pontos, menu, rodapé), em `<body class="noite">`.
+- `assets/css/fox.css` (FOX) e `assets/css/paginas.css` (as outras, e a home abaixo da primeira tela).
+- `assets/js/gravura.js`: a oficina dos desenhos em pontos. Desenha em WebGL com placa de vídeo e direto nos pixels sem ela, só à vista.
+- `assets/js/rolagem.js`: a rolagem. Com mouse, a roda desliza em vez de pular (Lenis); no toque e com movimento reduzido a Lenis nem é carregada. Teclado, barra, âncoras e busca continuam do navegador. Também mede a velocidade, para as cenas saberem se a pessoa está parando ou só passando. Vem antes dos outros scripts.
+- `assets/js/filme.js`: as cenas que tocam sozinhas, no tempo delas, quando a rolagem para em cima da seção: a primeira tela da home, o caminho do pedido (FOX), os níveis (Política) e as letras (O nome). Nunca trava a rolagem; rolar forte, clicar ou apertar uma tecla faz a cena alcançar o fim em 0,28 s; quem passa direto encontra o fim pronto; toca uma vez por visita (`sessionStorage`).
+- As cenas: `fox-cena.js`, `politica-cena.js`, `paginas-cena.js` (Segurança, O nome, Contato, 404) e `casa-cena.js` (home).
+- Com movimento reduzido, os desenhos ficam parados. Sem JavaScript, fica todo o texto.
+- O laranja só aparece na marca da FOX.
+- Ao mudar um css ou js, troque o `?v=` dele nas páginas.
+
 ## Mídia
-Os vídeos e imagens do Higgsfield não vêm no projeto. Dê dois cliques em `baixar-midia.bat` uma vez:
-ele baixa para `assets/media` e converte as imagens em JPG leve.
-Enquanto a mídia não estiver baixada, o site busca direto no CDN do Higgsfield (mais pesado).
+Nenhuma página usa mais os vídeos e imagens do Higgsfield (`assets/media`, `baixar-midia.bat`) nem `motion.js`, `fox.js`, `nome.js` e `home.js`. Os arquivos continuam no repositório.
 
-Usados: ath-09.mp4 (cartão de vídeo na página FOX), ath-06.jpg e ath-20.jpg (O nome), ath-21.jpg (FOX). As animações ficam em assets/js/motion.js.
-Descartados: ath-03/ath-10 (tom alaranjado, fora da paleta), ath-08/ath-13 (quase preto, o fundo de órbitas faz esse papel),
-ath-12 (34 MB, pesado demais para fundo), ath-02 e ath-15 (o ath-09 já cobre a esfera; o ath-15 não fecha o loop).
-
-## Abertura
-A página inicial abre com a animação PROTEGER (`assets/abertura/proteger.svg`): o verbo em quatro línguas (português, inglês, francês e latim), cada uma sobre uma pintura, e no fim a logo da Athomon. Dura 2,9 s (os últimos 0,9 s são a passagem lenta da logo para a página), tem o botão Pular desde o início e sai também com Esc, clique, rolagem ou Tab.
-Toca uma vez por visita (sessionStorage) e só quando a visita começa pela página inicial; não toca com movimento reduzido. O estilo e o script ficam no próprio `index.html`, para a camada existir antes do primeiro quadro sem atrasar a página.
-O SVG sai do gerador `fox-protect-yourself-build.py` com `--variant athomon` (fora deste repositório); não editar à mão.
+## Primeira tela
+A página inicial abre com a marca se formando. Na primeira rolada, uma sequência só toca sozinha, com os mesmos pontos: as letras se recolhem no símbolo, o símbolo cresce e vira gravura em pontilhado, a luz dá a volta, e o texto sobre a Athomon aparece na noite dela. Vem das direções A e B de `direcoes-6/`.
+O código está em `assets/js/entrada.js`; o estilo, no `index.html`. Com placa de vídeo desenha em WebGL; sem ela, direto nos pixels. Com movimento reduzido, a marca formada e a gravura ficam paradas. Sem JavaScript, ficam a logo do arquivo, o menu e o texto.
+Ao mudar o `entrada.js`, troque o `?v=` dele no `index.html`.
+A abertura PROTEGER saiu da página em 19/12/2026; o arquivo continua em `assets/abertura/proteger.svg`.
 
 ## Ver no PC
 Abrir o index.html direto funciona, mas as transições entre páginas só aparecem servido por http
@@ -30,4 +37,3 @@ Abrir o index.html direto funciona, mas as transições entre páginas só apare
 
 ## Marca
 Cores e logo seguem `../athomon-site-kit/marca`. Fontes incluídas em assets/fonts (licença OFL): Newsreader (títulos e texto) e Jost (interface e marca).
-O arquivo assets/js/home.js é da v1 e pode ser apagado.

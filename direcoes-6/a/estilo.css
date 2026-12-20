@@ -1,0 +1,25 @@
+/* Direção A, os trilhos.
+   Composição: a logo é uma faixa só, de margem a margem, no meio da altura, e a ação termina embaixo do N. No celular a logo sobe em pé pela esquerda.
+   Formação: um traço em diagonal por letra; os pontos vêm pelo traço e caem na letra. Com a PROTEGER na frente, eles saem da logo do último quadro dela.
+   Rolagem: as letras se soltam, do N ao A, e se recolhem no símbolo, que espera na tela seguinte. */
+.abre { position: relative; height: 100svh; min-height: 560px; }
+.nome { position: absolute; left: 4vw; right: 4vw; top: 50%; transform: translateY(-50%); }
+.nome img { width: 100%; height: auto; }
+.js .nome img { visibility: hidden; }
+.pe { position: absolute; left: calc(4vw + 92vw * .2395); right: calc(4vw + 92vw * .005); top: calc(50% + 92vw * .0487 + clamp(30px, 5.4vh, 56px)); display: flex; justify-content: flex-end; align-items: center; }
+/* a ação: uma fileira de pontos que se fecha num traço */
+.acao { background: radial-gradient(circle, var(--gelo) 1.2px, transparent 1.7px) 0 calc(100% - 6px) / 8px 4px repeat-x; transition: background-size .5s var(--sai); }
+.acao:hover, .acao:focus-visible { background-size: 2.6px 4px; }
+.acao:active { transform: translateY(1px); }
+
+.quem { position: relative; min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 7vw, 120px); align-items: center; padding: var(--topo) var(--margem) 40px; }
+.quem .lugar img { width: 100%; height: auto; }
+.js .quem .lugar img { visibility: hidden; }
+.quem .apoio { margin-top: 28px; max-width: 34em; }
+@media (max-width: 760px) {
+  .nome { left: 16px; right: auto; top: calc(var(--topo) + 8px); bottom: 24px; transform: none; aspect-ratio: 155 / 1591.4; }
+  .nome img { position: absolute; left: 0; bottom: 0; width: calc(100svh - var(--topo) - 32px); max-width: none; transform: translateX(0) rotate(-90deg); transform-origin: 0 100%; margin-left: calc((100svh - var(--topo) - 32px) * .0974); }
+  .pe { left: auto; right: 20px; top: auto; bottom: 24px; display: block; }
+  .quem { grid-template-columns: 1fr; align-content: center; gap: 36px; }
+  .quem .lugar { width: 78%; }
+}

@@ -1,0 +1,37 @@
+/* Direção C, a espera.
+   Composição: frontispício, tudo num eixo só: o símbolo em cima, o nome embaixo, a ação no pé. As linhas com que a logo é construída
+   atravessam a tela inteira: elas são o fundo.
+   Formação: a marca aparece primeiro como desenho de construção, em tracejado. Um átomo pinta meio anel, bate no núcleo, a porta abre e a tinta corre.
+   Com a PROTEGER na frente, o nome e o anel do último quadro crescem para o lugar deles, e o núcleo pequeno se recolhe: ele é o átomo.
+   A espera: com a marca pronta, o átomo fica na ponta do anel, batendo, até a pessoa chamar (toque ou rolagem).
+   Rolagem: ele desce riscando um traço só, passa por baixo da frase e para em volta da marca da FOX, que acende. */
+.abre { position: relative; height: 100svh; min-height: 560px; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--topo) + 1vh) var(--margem) clamp(26px, 5vh, 48px); }
+.lugar { position: relative; min-height: 0; display: grid; place-items: center; }
+.marca-toda { width: auto; height: auto; max-width: min(100%, 1040px); max-height: 100%; aspect-ratio: 1210.4 / 575; width: 100%; }
+.js .marca-toda { visibility: hidden; }
+.porta { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; z-index: 1; -webkit-tap-highlight-color: transparent; }
+.porta:focus-visible { outline-offset: -14px; }
+html:not(.js) .porta { display: none; }
+.pe { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.4vh, 24px); margin-top: clamp(18px, 4vh, 44px); pointer-events: none; }
+.pe > * { pointer-events: auto; }
+/* a ação: tracejada como o desenho de construção; vira tinta no ponteiro */
+.acao { padding: 0 26px; min-height: 50px; position: relative; isolation: isolate; border: 1px dashed #B9BDC3; background: var(--tinta); transition: color .25s .06s, border-color .25s; }
+.acao::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gelo); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--sai); }
+.acao:hover, .acao:focus-visible { color: var(--tinta); border-color: var(--gelo); }
+.acao:hover::before, .acao:focus-visible::before { transform: scaleX(1); }
+.acao:active { transform: scale(.98); }
+
+.quem { position: relative; min-height: 100svh; display: grid; align-content: center; gap: clamp(90px, 17vh, 170px); padding: calc(var(--topo) + 24px) var(--margem) 60px; }
+.quem .frase { max-width: 21em; font-size: clamp(27px, 3.5vw, 54px); line-height: 1.16; }
+.fox { display: grid; grid-template-columns: auto 1fr; gap: clamp(44px, 6vw, 96px); align-items: center; justify-self: end; max-width: 640px; padding-left: 40px; }
+.fox .sinal { position: relative; width: 64px; height: 64px; }
+.fox .sinal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .6s; }
+.js .fox .sinal .acesa { opacity: 0; } .js .fox.chegou .sinal .acesa { opacity: 1; } .js .fox.chegou .sinal .apagada { opacity: 0; }
+html:not(.js) .fox .apagada { display: none; }
+@media (max-width: 760px) {
+  .abre { padding-left: 14px; padding-right: 14px; }
+  .quem { gap: 90px; }
+  .quem .frase { padding-right: 12px; }
+  .fox { grid-template-columns: 1fr; gap: 44px; padding-left: 34px; }
+  .fox .sinal { width: 56px; height: 56px; }
+}

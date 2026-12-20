@@ -1,0 +1,152 @@
+/* ATHOMON — página da FOX. Sem JavaScript, tudo aparece em ordem; com ele, a classe "cena" prende a sequência na tela; "quieta" é o movimento reduzido. */
+.fx { position: relative; }
+.cenario { display: none; }
+.fx-abre { position: relative; height: 100vh; height: 100svh; min-height: 540px; }
+
+/* a marca do arquivo e o nome, do tamanho da tela */
+.fx-nome { position: absolute; left: 50%; top: calc(50% + 14px); transform: translate(-50%, -50%); display: flex; align-items: center; gap: calc(var(--alto) * .17); --alto: min(30vw, 58vh); }
+.fx-nome img { width: calc(var(--alto) * .95); height: calc(var(--alto) * .95); max-width: none; margin: 0 calc(var(--alto) * -.04); }
+.fx-nome svg { height: calc(var(--alto) * .7); width: auto; max-width: none; fill: var(--paper); }
+.cena .fx-nome > * { visibility: hidden; }
+.fx-pe { position: absolute; right: calc(50% - min(30vw, 58vh) * 1.447); top: calc(50% + 14px + min(30vw, 58vh) * .35 + clamp(26px, 5vh, 52px)); }
+
+.fx-roteiro { padding: 12vh var(--lado); display: grid; gap: 14vh; }
+.fx-grande, .fx-frase { font: 400 clamp(27px, 2.75vw, 44px)/1.16 var(--serif); letter-spacing: -.018em; text-wrap: pretty; }
+.fx-onde, .fx-falas { font: 400 clamp(20px, 1.7vw, 27px)/1.36 var(--serif); letter-spacing: -.004em; }
+.fx-onde { margin-top: 24px; max-width: 26em; color: var(--apoio); }
+.fx-pedido h2 { font: 500 17px/1.3 var(--sans); }
+.fx-nota { margin-top: 4px; font: 400 15px/1.4 var(--sans); color: var(--ink-muted); }
+.fx-frase { margin-top: 26px; max-width: 13.5em; }
+.fx-falas { margin-top: 48px; display: grid; gap: 28px; max-width: 24em; }
+.fx-falas b { font: 500 clamp(24px, 2vw, 30px)/1.2 var(--sans); letter-spacing: -.012em; display: block; }
+.fx-falas small { font: 400 16px/1.5 var(--sans); color: var(--apoio); display: block; }
+.fx-botoes { display: none; }
+
+/* a cena: a rolagem leva do nome ao sistema (1,4 tela); dali o caminho do pedido toca sozinho, com a tela presa por mais um trecho curto */
+.cena .cenario { display: block; position: absolute; inset: 0; pointer-events: none; }
+.palco { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.palco canvas { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; }
+.palco .trilhos { height: 125%; }
+.cena .fx { height: 330vh; height: calc(100lvh + 230svh); }
+.cena .fx-abre { position: absolute; inset: 0 0 auto; }
+.cena .fx-roteiro { position: sticky; top: 0; height: 100vh; height: 100lvh; padding: 0; display: block; overflow: hidden; }
+.cena .fx-oque, .cena .fx-pedido { position: absolute; inset: 0; }
+.cena :is(.fx-grande, .fx-onde, .fx-pedido h2, .fx-nota, .fx-frase, .fx-falas li) { opacity: 0; transition: opacity .28s linear; }
+.cena .on > :is(.fx-grande, .fx-onde, h2, .fx-nota, .fx-frase), .cena .fx-falas li.on { opacity: 1; }
+.cena :is(.fx-oque, .fx-pedido):not(.on) > :is(.fx-grande, .fx-onde, h2, .fx-nota, .fx-frase) { transition: none; } /* idem */
+.cena .fx-falas li:not(.on) { transition: none; } /* a fala que sai some na hora: duas nunca ficam uma sobre a outra */
+.cena .fx-oque, .cena .fx-pedido { pointer-events: none; }
+.cena .fx-grande { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh); width: min(39vw, 620px); }
+.cena .fx-onde { position: absolute; left: 62vw; top: 64vh; width: min(30vw, 440px); margin: 0; }
+.cena .fx-pedido h2 { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh); }
+.cena .fx-nota { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh + 24px); margin: 0; }
+.cena .fx-frase { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh + 66px); margin: 0; width: min(36vw, 13.5em); font-size: clamp(24px, min(2.75vw, 4.7vh), 44px); }
+.cena .fx-frase span { display: block; color: #6E747C; transition: color .3s linear; }
+.cena .fx-frase .foi { color: #A3A8AF; }
+.cena .fx-frase .on { color: var(--paper); }
+.cena .fx-falas { margin: 0; max-width: none; display: block; }
+.cena .fx-falas li { position: absolute; left: 62vw; top: 64vh; width: min(31vw, 460px); }
+.cena .fx-falas li:nth-child(1) { left: 14vw; top: 80vh; width: 32vw; }
+.cena .fx-falas li:nth-child(5) { top: auto; bottom: calc(100vh - var(--linha, 62vh) + 22px); bottom: calc(100lvh - var(--linha, 62vh) + 22px); }
+.cena .fx-botoes { display: flex; gap: 32px; margin-top: 14px; visibility: hidden; }
+.cena li.on .fx-botoes { visibility: visible; } /* fazem parte do exemplo: quem confirma é o filme */
+.noite .fx-botoes .acao { cursor: default; }
+.fx-nao { opacity: .72; }
+.cena .fx-pe .acao { opacity: 0; }
+.cena.partiu .fx-pe .acao { animation: fx-chega .4s .7s linear both; }
+@keyframes fx-chega { from { opacity: 0; } to { opacity: 1; } }
+
+.quieta .fx { height: auto; }
+.quieta .fx-abre { position: relative; }
+.quieta .cenario { inset: 0 0 auto; height: 100vh; height: 100svh; }
+.quieta .fx-roteiro { position: relative; height: auto; display: grid; padding: 4vh var(--lado) 12vh; }
+.quieta :is(.fx-oque, .fx-pedido), .quieta :is(.fx-grande, .fx-onde, .fx-pedido h2, .fx-nota, .fx-frase, .fx-falas li) { position: static; opacity: 1 !important; width: auto; }
+.quieta .fx-onde { margin-top: 24px; } .quieta .fx-frase { margin-top: 26px; } .quieta .fx-falas { display: grid; margin-top: 48px; max-width: 24em; }
+.quieta .fx-frase span { color: inherit !important; } .quieta .fx-botoes { display: none; }
+.quieta .fx-pe .acao { opacity: 1; animation: none !important; }
+
+/* ---------- Em produção: cada linha é o trilho da função. A consulta vai e volta; a ação para na trava e só então chega ---------- */
+.fx-sec { padding: clamp(64px, 10vh, 120px) var(--lado); position: relative; }
+.fx-sec h2 { font: 400 clamp(36px, 4.3vw, 68px)/1.02 var(--serif); letter-spacing: -.026em; }
+.fx-sec .fx-sub { font: 400 clamp(17px, 1.3vw, 20px)/1.5 var(--serif); color: var(--apoio); margin-top: 14px; }
+.fx-uso { margin-top: clamp(40px, 7vh, 80px) !important; overflow-x: clip; }
+.fx-uso > div { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) 92px; gap: 0 32px; align-items: baseline; padding: 30px 0 34px; }
+.fx-uso dt { font: 400 clamp(25px, 2.5vw, 40px)/1.12 var(--sans); letter-spacing: -.024em; }
+.fx-uso dd { font: 400 clamp(17px, 1.3vw, 20px)/1.45 var(--serif); color: var(--apoio); }
+.fx-uso .tipo { font: 500 15px/1.4 var(--sans); color: var(--paper); text-align: right; }
+.fx-uso > div::before, .fx-uso .tipo::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: radial-gradient(circle, var(--fio) 1.1px, transparent 1.6px) 0 0 / 8px 4px repeat-x; }
+.fx-uso .acionar::before { -webkit-mask: linear-gradient(90deg, #000 74%, transparent 74% 79%, #000 79%); mask: linear-gradient(90deg, #000 74%, transparent 74% 79%, #000 79%); }
+.fx-uso .tipo::before { display: none; }
+.fx-uso .acionar .tipo::before { display: block; left: 74%; right: auto; width: 5%; background: radial-gradient(circle, var(--paper) 1.2px, transparent 1.7px) 0 0 / 2.6px 4px repeat-x; }
+.fx-uso > div::after { content: ""; position: absolute; left: 0; bottom: -3.5px; width: 100%; height: 11px; background: radial-gradient(circle, var(--paper) 4.6px, transparent 5.2px) 0 0 / 11px 11px no-repeat; pointer-events: none; }
+.fx-uso .acionar::after { transform: translateX(calc(100% - 11px)); }
+.cena:not(.quieta) .fx-uso > div::after { opacity: 0; }
+.cena:not(.quieta) .fx-uso > .viva::after { opacity: 1; animation: consulta 1.5s var(--ease-io) both; }
+.cena:not(.quieta) .fx-uso > .acionar.viva::after { animation: acao-vai 1.7s both; }
+.cena:not(.quieta) .fx-uso .tipo::before { opacity: 0; }
+.cena:not(.quieta) .fx-uso .viva .tipo::before { animation: trava 1.7s linear both; }
+.cena:not(.quieta) .fx-uso > .viva:hover::after { animation-name: consulta-b; }
+.cena:not(.quieta) .fx-uso > .acionar.viva:hover::after { animation-name: acao-vai-b; }
+.cena:not(.quieta) .fx-uso .viva:hover .tipo::before { animation-name: trava-b; }
+.cena .fx-uso > .pressa:not(:hover)::after, .cena .fx-uso > .pressa:not(:hover) .tipo::before { animation-duration: 1ms !important; } /* a página passou depressa: a linha já chega pronta */
+@keyframes consulta { 0% { transform: none; } 48% { transform: translateX(calc(100% - 11px)); } 54% { transform: translateX(calc(100% - 11px)); } 100% { transform: none; } }
+@keyframes consulta-b { 0% { transform: none; } 48% { transform: translateX(calc(100% - 11px)); } 54% { transform: translateX(calc(100% - 11px)); } 100% { transform: none; } }
+@keyframes acao-vai { 0% { transform: none; animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 45% { transform: translateX(73%); } 68% { transform: translateX(73%); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 100% { transform: translateX(calc(100% - 11px)); } }
+@keyframes acao-vai-b { 0% { transform: none; animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 45% { transform: translateX(73%); } 68% { transform: translateX(73%); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 100% { transform: translateX(calc(100% - 11px)); } }
+@keyframes trava { 0%, 52% { opacity: 0; } 64%, 100% { opacity: 1; } }
+@keyframes trava-b { 0%, 52% { opacity: 0; } 64%, 100% { opacity: 1; } }
+
+/* ---------- Em desenvolvimento: a subida do trilho, uma esfera por entrega ---------- */
+.fx-fila { --passo: min(8.1vw, 148px); }
+.fx-fila canvas, .fx-arq canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fx-fila .fx-cab { position: absolute; left: var(--lado); top: clamp(64px, 10vh, 120px); }
+.fx-fila ol { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; }
+.fx-fila li { padding-top: calc((3 - var(--i)) * var(--passo)); }
+.fx-fila li i { display: block; width: clamp(96px, 9.4vw, 150px); aspect-ratio: 1; border-radius: 50%; }
+html:not(.cena) .fx-fila li i { border: 2px dotted var(--paper); }
+.fx-fase { font: 500 15px/1.4 var(--sans); margin-top: 22px !important; display: block; }
+.fx-fila h3 { font: 400 clamp(22px, 1.9vw, 29px)/1.14 var(--sans); letter-spacing: -.018em; margin-top: 6px; text-wrap: balance; }
+.fx-fila li p:last-child { font: 400 17px/1.45 var(--serif); color: var(--apoio); margin-top: 10px; max-width: 17em; }
+
+/* ---------- Arquitetura: as órbitas ---------- */
+.fx-arq .fx-corpo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: center; min-height: min(68vh, 640px); }
+.fx-nucleo { justify-self: center; width: clamp(92px, 9vw, 140px); height: auto; aspect-ratio: 1; position: relative; }
+.fx-arq dl { position: relative; display: grid; gap: clamp(20px, 3.4vh, 36px); padding-left: 24px; }
+.fx-arq dt { font: 400 clamp(23px, 2vw, 31px)/1.2 var(--sans); letter-spacing: -.02em; }
+.fx-arq dd { font: 400 clamp(17px, 1.3vw, 20px)/1.45 var(--serif); color: var(--apoio); margin-top: 4px; max-width: 24em; }
+
+/* ---------- Para onde ir ---------- */
+.fx-fim { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px 64px; padding-top: clamp(40px, 8vh, 90px); }
+.noite .fx-fim .acao { font: 400 clamp(27px, 3.5vw, 56px)/1.15 var(--serif); letter-spacing: -.022em; padding-bottom: 20px; background-size: 11px 5px; background-position: 0 calc(100% - 4px); background-image: radial-gradient(circle, currentColor 1.7px, transparent 2.3px); }
+.noite .fx-fim .acao:hover, .noite .fx-fim .acao:focus-visible { background-size: 3.4px 5px; }
+
+@media (min-width: 761px) and (max-height: 520px) { /* celular deitado */
+  .cena .fx-pedido h2, .cena .fx-grande { top: 60px; } .cena .fx-nota { top: 80px; } .cena .fx-frase { top: 106px; font-size: 18px; } .cena .fx-grande { font-size: 22px; }
+  .cena .fx-falas li, .cena .fx-onde { top: 62vh; font-size: 17px; } .cena .fx-falas li:nth-child(1) { top: 82vh; } .fx-falas b { font-size: 20px; } .fx-falas small { line-height: 1.3; } .cena .fx-botoes { margin-top: 0; }
+}
+@media (max-width: 760px) {
+  .cena .fx { height: 305vh; height: calc(100lvh + 205svh); }
+  .fx-nome { flex-direction: column; align-items: flex-start; gap: 30px; --alto: min(84vw, 46vh); top: calc(50% + 2px); }
+  .fx-nome img { width: var(--alto); height: var(--alto); margin: 0 calc(var(--alto) * -.079); }
+  .fx-nome svg { width: calc(var(--alto) * .842); height: auto; }
+  .fx-pe { right: auto; left: 20px; top: auto; bottom: 22px; }
+  .cena .fx-grande { width: auto; right: 20px; top: calc(var(--header-h) + 18px); }
+  .cena .fx-onde { left: 20px; right: 20px; width: auto; top: 69vh; }
+  .cena .fx-pedido h2 { top: calc(var(--header-h) + 14px); }
+  .cena .fx-nota { top: calc(var(--header-h) + 36px); }
+  .cena .fx-frase { top: calc(var(--header-h) + 70px); width: auto; right: 20px; font-size: clamp(23px, 6.6vw, 28px); }
+  .cena .fx-falas li, .cena .fx-falas li:nth-child(1) { left: 20px; right: 20px; width: auto; top: 69vh; }
+  .cena .fx-falas li:nth-child(5) { top: 44vh; bottom: auto; left: 20px; right: auto; width: 54vw; }
+  .fx-uso > div { grid-template-columns: minmax(0, 1fr) auto; padding: 22px 0 26px; }
+  .fx-uso dd:not(.tipo) { grid-column: 1 / -1; margin-top: 6px; }
+  .fx-uso .tipo { grid-row: 1; grid-column: 2; }
+  .fx-fila .fx-cab { position: static; margin-bottom: 44px; }
+  .fx-fila ol { grid-template-columns: 1fr; gap: 44px; }
+  .fx-fila li { padding: 0; display: grid; grid-template-columns: 84px 1fr; column-gap: 22px; }
+  .fx-fila li i { width: 84px; grid-row: 1 / 4; }
+  .fx-fase { margin-top: 0 !important; }
+  .fx-arq .fx-corpo { grid-template-columns: 1fr; min-height: 0; gap: 0; }
+  .fx-nucleo { width: 76px; margin: 100px 0 110px; }
+  .fx-arq dl { padding: 0; gap: 24px; }
+  .fx-fim { flex-direction: column; align-items: flex-start; }
+}
