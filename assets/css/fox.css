@@ -22,12 +22,12 @@
 .fx-falas small { font: 400 16px/1.5 var(--sans); color: var(--apoio); display: block; }
 .fx-botoes { display: none; }
 
-/* a cena: o palco fica preso enquanto a rolagem leva o pedido */
+/* a cena: a rolagem leva do nome ao sistema (1,4 tela); dali o caminho do pedido toca sozinho, com a tela presa por mais um trecho curto */
 .cena .cenario { display: block; position: absolute; inset: 0; pointer-events: none; }
 .palco { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .palco canvas { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; }
 .palco .trilhos { height: 125%; }
-.cena .fx { height: 555vh; height: 555svh; }
+.cena .fx { height: 330vh; height: calc(100lvh + 230svh); }
 .cena .fx-abre { position: absolute; inset: 0 0 auto; }
 .cena .fx-roteiro { position: sticky; top: 0; height: 100vh; height: 100lvh; padding: 0; display: block; overflow: hidden; }
 .cena .fx-oque, .cena .fx-pedido { position: absolute; inset: 0; }
@@ -48,9 +48,9 @@
 .cena .fx-falas li:nth-child(1) { left: 14vw; top: 80vh; width: 32vw; }
 .cena .fx-falas li:nth-child(5) { top: auto; bottom: calc(100vh - var(--linha, 62vh) + 22px); bottom: calc(100lvh - var(--linha, 62vh) + 22px); }
 .cena .fx-botoes { display: flex; gap: 32px; margin-top: 14px; visibility: hidden; }
-.cena li.on .fx-botoes { visibility: visible; pointer-events: auto; }
+.cena li.on .fx-botoes { visibility: visible; } /* fazem parte do exemplo: quem confirma é o filme */
+.noite .fx-botoes .acao { cursor: default; }
 .fx-nao { opacity: .72; }
-.fx-nao:hover { opacity: 1; }
 .cena .fx-pe .acao { opacity: 0; }
 .cena.partiu .fx-pe .acao { animation: fx-chega .4s .7s linear both; }
 @keyframes fx-chega { from { opacity: 0; } to { opacity: 1; } }
@@ -123,6 +123,7 @@ html:not(.cena) .fx-fila li i { border: 2px dotted var(--paper); }
   .cena .fx-falas li, .cena .fx-onde { top: 62vh; font-size: 17px; } .cena .fx-falas li:nth-child(1) { top: 82vh; } .fx-falas b { font-size: 20px; } .fx-falas small { line-height: 1.3; } .cena .fx-botoes { margin-top: 0; }
 }
 @media (max-width: 760px) {
+  .cena .fx { height: 305vh; height: calc(100lvh + 205svh); }
   .fx-nome { flex-direction: column; align-items: flex-start; gap: 30px; --alto: min(84vw, 46vh); top: calc(50% + 2px); }
   .fx-nome img { width: var(--alto); height: var(--alto); margin: 0 calc(var(--alto) * -.079); }
   .fx-nome svg { width: calc(var(--alto) * .842); height: auto; }

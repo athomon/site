@@ -1,4 +1,4 @@
-/* ATHOMON — os desenhos de Segurança, O nome, Contato e 404. Cada página só roda o bloco dela. Precisa de gravura.js. */
+/* ATHOMON — os desenhos de Segurança, O nome, Contato e 404. Cada página só roda o bloco dela. Precisa de gravura.js; O nome, também de filme.js. */
 (() => {
   "use strict";
   const raiz = document.documentElement, G = window.Gravura; if (!G || !raiz.classList.contains("cena")) return;
@@ -111,9 +111,12 @@
         let iN = 0, iA = 0, v = 0; LL.forEach((L, i) => L.forEach(() => { const dentro = i === 3 || (v++ % 9 < 5 && iN - LL[3].length < falta && i !== 3); const q = dentro ? N[iN++ % N.length] : A[iA++ % A.length]; add(q[0], q[1], (dentro ? N.q : A.q) * .72, 1); }));
         for (; iN < N.length; iN++) add(N[iN][0], N[iN][1], N.q * .72, 1); for (; iA < A.length; iA++) add(A[iA][0], A[iA][1], A.q * .72, 1);
       };
-      const C = chapa($("canvas", hist), { grande: true, formas: [0, 1, 2, 3].map(forma), dura: 1.1 }); C.pronto.catch(desiste);
-      let qual = -1; const ve = () => { if (quieta) return; const r = hist.getBoundingClientRect(), n = lim(Math.floor(-r.top / (r.height - innerHeight + 1) * 4), 0, 3); if (n === qual) return; qual = n; leg.forEach((l, i) => l.classList.toggle("on", i === n)); C.vira(n); };
-      if (quieta) C.vira(3); addEventListener("scroll", ve, { passive: true }); ve();
+      const C = chapa($("canvas", hist), { grande: true, formas: [0, 1, 2, 3].map(forma), dura: 1.1 }); /* o filme: o nome inteiro, ATOM, HOMO, e o O que vira o núcleo; em que segundo cada um entra */
+      const VEZ = [0, 1, 2.8, 4.6], DURA = 6, preso = $(".preso", hist); let qual = -1;
+      const mostra = (n, direto) => { if (n === qual) return; qual = n; leg.forEach((l, i) => l.classList.toggle("on", i === n)); if (direto) C.salta(n); else if (n) C.vira(n); };
+      const filme = window.Filme("o-nome", { dura: DURA, onde: () => [-hist.getBoundingClientRect().top, hist.offsetHeight - preso.offsetHeight], aoMudar: (t) => mostra(filme.pronto ? 3 : VEZ.filter((v) => t >= v).length - 1, filme.pronto) });
+      if (filme.pronto) mostra(3, true); else mostra(0);
+      C.pronto.then(() => filme.arma()).catch(desiste);
     }, "60% 0px");
 
     /* a prancha: um meio céu graduado, como nas cartas antigas, com três astros andando nele */

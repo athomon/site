@@ -1,5 +1,6 @@
 /* ATHOMON — Política de agentes. O símbolo da marca lido como regra: o núcleo é o que o agente pode fazer, as órbitas são as proteções.
-   Cada proteção escrita no texto fecha um arco da órbita do nível; só com a órbita inteira o núcleo cresce. Precisa de gravura.js. */
+   Cada proteção escrita no texto fecha um arco da órbita do nível; só com a órbita inteira o núcleo cresce.
+   Os quatro níveis tocam sozinhos (filme.js); o texto completo de cada um fica logo abaixo, sempre à vista. Precisa de gravura.js e filme.js. */
 (() => {
   "use strict";
   const raiz = document.documentElement, G = window.Gravura; if (!G || !raiz.classList.contains("cena")) return;
@@ -49,9 +50,15 @@
 
   /* ---------- Os níveis ---------- */
   const sec = document.querySelector(".po-niveis");
-  if (!quieta) perto(sec, () => {
-    const itens = [...sec.querySelectorAll("li")], partes = itens.map((li) => [...li.querySelectorAll(".exige span")]), selos = itens.map((li) => li.querySelector(".selo")), QT = partes.map((p) => p.length);
-    const RX = [46, 63, 80, 99], ACH = [14, 21.5, 29, 37], NUC = [11, 15.5, 22, 30], INI = .12, DUR = 1.08; let W, H, C, u, N, A, pe, fA;
+  perto(sec, () => {
+    const itens = [...sec.querySelectorAll("li")], QT = itens.map((li) => li.querySelectorAll(".exige span").length), tela = sec.querySelector(".palco");
+    /* os nomes dos níveis, que se acendem um a um ao lado do desenho; para quem ouve a página, só conta a lista de baixo */
+    const indice = document.createElement("div"); indice.className = "po-indice"; itens.forEach((li) => { const p = document.createElement("div"); p.append(li.querySelector("h3").cloneNode(true), li.querySelector(".selo").cloneNode(true)); p.firstChild.replaceWith(Object.assign(document.createElement("b"), { textContent: p.firstChild.textContent })); indice.append(p); }); tela.append(indice);
+    const nomes = [...indice.children], selos = nomes.map((p) => p.lastChild);
+    /* quanto dura cada nível, em segundos */
+    const TEMPOS = [1.5, 1.4, 1.7, 1.4], DURA = TEMPOS.reduce((a, b) => a + b, 0), nivelEm = (s) => { let k = 0; while (k < 3 && s >= TEMPOS[k]) s -= TEMPOS[k++]; return [k, lim(s / TEMPOS[k])]; };
+    let api; const filme = window.Filme("niveis", { dura: DURA, onde: () => [-sec.getBoundingClientRect().top, sec.querySelector(".po-prende").offsetHeight - tela.offsetHeight], aoMudar: () => api && api.pedir() });
+    const RX = [46, 63, 80, 99], ACH = [14, 21.5, 29, 37], NUC = [11, 15.5, 22, 30], DUR = 1.08; let W, H, C, u, N, A, pe, fA;
     palco(sec.querySelector("canvas"), {
       grande: true,
       medir(w, h) {
@@ -59,11 +66,11 @@
         const f = (pe ? 2.7 : 4.6) / u; if (f === fA) return; fA = f; N = nucleo(f, rnd); A = RX.map((r, i) => i < 3 ? anel(r, ACH[i], i ? 2.6 : 4, f, rnd) : Array.from({ length: 120 }, (_, j) => { const a = j / 120 * TAU; return [Math.cos(a) * r, Math.sin(a) * ACH[3], (a / TAU + .25) % 1, 0, 0]; }));
       },
       quadro(P, t) {
-        const v = -sec.getBoundingClientRect().top / H, n = lim(Math.floor((v - INI) / DUR), 0, 3), e = lim((v - INI - n * DUR) / DUR), entra = suave((v + .75) / .6);
-        itens.forEach((li, i) => li.classList.toggle("on", i === n && v > -.25));
+        const [n, e] = nivelEm(filme.t), v = (n + e) * DUR, comecou = filme.t > 0, entra = filme.pronto ? 1 : suave((.75 - sec.getBoundingClientRect().top / H) / .6);
+        nomes.forEach((p, i) => p.classList.toggle("on", comecou && (i < n || (i === n && e > .03))));
         /* quanto de cada órbita já fechou, e o tamanho do núcleo */
         const fecha = (i) => i < n ? 1 : i > n ? 0 : i === 3 ? lim((e - .06) / .4) : lim((e - .08) / .54), pronto = suave((e - .64) / .16);
-        for (let i = 0; i < 4; i++) { const q = fecha(i) * QT[i]; partes[i].forEach((s, j) => s.classList.toggle("on", q > j + .5)); selos[i].classList.toggle("on", i < n || (i === n && (i === 3 ? e > .4 : e > .72))); }
+        for (let i = 0; i < 4; i++) { selos[i].classList.toggle("on", i < n || (i === n && (i === 3 ? e > .4 : e > .72))); }
         const r = n === 3 ? NUC[2] : mistura(n ? NUC[n - 1] : 0, NUC[n], pronto), l = luzDe(-.7 + Math.sin(t * .4) * .12 + v * .12), s0 = pe ? 2.3 : 3.7, pulso = n < 3 ? Math.sin(lim((e - .66) / .22) * Math.PI) : 0;
         if (r > .5) {
           for (const [a, b, z, q] of N) { const k = suave((tomN(a, b, z, l) + pulso * .35 - q) / .07); if (k > 0) P.ponto(C[0] + a * r * u, C[1] + b * r * u, s0 * k * mistura(.62, 1, lim(r / 22)), entra, 0); }
@@ -86,7 +93,7 @@
         }
         return true;
       }
-    }).catch((e) => console.error(e));
+    }).then((r) => { api = r; filme.arma(); }).catch((e) => console.error(e));
   }, "60% 0px");
 
   /* ---------- Como uma ação nova entra em uso: o mesmo grupo de clientes, quatro vezes ---------- */

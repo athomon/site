@@ -1,8 +1,9 @@
 /* ATHOMON — a primeira tela da página inicial. Uma sequência só, com os mesmos pontos do começo ao fim:
    1. os pontos descem pelos trilhos e formam a logo;
-   2. com a rolagem, as letras se recolhem no símbolo;
+   2. na primeira rolada, a cena toca sozinha (filme.js): as letras se recolhem no símbolo;
    3. o símbolo cresce e vira gravura em pontilhado: cada ponto novo nasce de um que já estava lá;
    4. a luz dá a volta, a noite chega, e o texto aparece dentro dela.
+   Depois de tocar, a gravura fica pronta; no alto da página volta a logo formada, sem repetir a cena.
    Dois modos de desenho: WebGL com placa de vídeo, pixels sem ela. A geometria é a de assets/brand/logo-horizontal-branco.svg, sem mexer. */
 (() => {
   "use strict";
@@ -66,7 +67,7 @@
   const VS = `
   attribute vec2 casa, vem, trilho; attribute vec4 d; /* d: atraso, fase, tamanho, vez na rolagem */
   attribute vec2 pos, nr, mae; attribute vec4 g;      /* pos: o lugar no símbolo; g: limiar do tom, tamanho, peça (0 núcleo, 1 anel, 2 e 3 contornos), ordem de nascer (-1: veio da logo) */
-  uniform vec2 tela, centro; uniform float t, sy, p, dpr, grao, grao0, graoS, raio, u, grava, cheio, noite, passo; uniform vec3 luz; varying float a;
+  uniform vec2 tela, centro; uniform float t, p, dpr, grao, grao0, graoS, raio, u, grava, cheio, noite, passo; uniform vec3 luz; varying float a;
   vec2 cub(vec2 p0, vec2 p1, vec2 p2, vec2 p3, float u) { float v = 1. - u; return v*v*v*p0 + 3.*v*v*u*p1 + 3.*v*u*u*p2 + u*u*u*p3; }
   void main() {
     float tom, k, sB, s; vec2 q;
@@ -81,8 +82,8 @@
     k = mix(1., smoothstep(0., .07, tom - g.x / cheio), grava); sB = passo * g.y * (.74 + .34 * tom);
     if (g.w < 0.) {
       float w = clamp((t - d.x) / .62, 0., 1.), e = w * (2. - w); a = smoothstep(0., .06, w);
-      q = cub(vem, mix(vem, trilho, .62), trilho, casa, e); q.y -= sy;
-      /* a rolagem: a letra se solta, entra na órbita do símbolo e assenta nele */
+      q = cub(vem, mix(vem, trilho, .62), trilho, casa, e);
+      /* o filme: a letra se solta, entra na órbita do símbolo e assenta nele */
       float v = clamp(p * 1.75 - d.w * .75, 0., 1.); v = v * v * (3. - 2. * v);
       vec2 f = pos * u, dir = normalize(f + vec2(.01)), el = vec2(dir.x, dir.y * .304) * raio * 1.35, orb = centro + vec2(el.x * .94 + el.y * .342, -el.x * .342 + el.y * .94);
       q = cub(q, mix(q, vec2(centro.x + raio * 1.5, q.y + 250.), .8), orb, centro + f, v);
@@ -209,16 +210,21 @@
   }
 
   /* ---------- As medidas ---------- */
-  let W, H, Hc, D, pe, N, k, caixa, trilhos, vao, Ha, fimRol, ug, uf, u0, uc, grao, graoS, casa, vem, tri, d, B = null, liga = 0, G, X, parou = false;
+  let W, H, Hc, D, pe, N, k, caixa, trilhos, vao, Ha, ug, uf, u0, uc, grao, graoS, casa, vem, tri, d, B = null, liga = 0, G, X, parou = false;
+  const topo = document.querySelector(".site-header"); let mostra = null; /* nunca duas marcas ao mesmo tempo: a do menu só entra quando a grande já se desfez */
   let feitos = [], assentou = false, chapaPronta = false, t0 = 0, ant = -1, ped = 0, vez = 0, syAnt = -1, vista = true;
   const palavras = [], texto = $(".fala-texto");
+  /* o filme: as letras se recolhem (p) e a gravura se faz (q). "capa" é a logo formada, no alto da página; a passagem entre ela e a gravura pronta é um apagar e acender curto */
+  const P1 = 1.25, Q0 = 1, DURA = 3.7; let capa = true, troca = 1;
+  const filme = window.Filme("inicio", { dura: DURA, comeca: -.005, onde: () => [scrollY - sec.offsetTop, sec.offsetHeight - Hc], aoMudar: () => { if (filme.pronto) capa = false; pedir(); } });
+  const naCapa = () => !filme.tocando && (!filme.pronto || capa);
   const ponto = (x, y) => pe ? [caixa.left + y * k, caixa.bottom - x * k] : [caixa.left + x * k, caixa.top + y * k]; /* da unidade do arquivo para a janela; em pé no celular */
   const acha = (el) => { const r = el.getBoundingClientRect(), s = sec.getBoundingClientRect(); return { left: r.left - s.left, top: r.top - s.top, bottom: r.bottom - s.top, width: r.width, height: r.height }; };
   const tamanho = (q) => { const x = lim(q / .92); return ug * Math.pow(uf / ug, x * (.55 + .45 * suave(x))); };
 
   function medir() {
     pe = innerWidth <= 760; W = palco.clientWidth; Hc = palco.clientHeight; Ha = abre.offsetHeight; H = quieta ? fala.offsetHeight : Hc;
-    caixa = acha($(".nome")); k = (pe ? caixa.height : caixa.width) / 1591.4; fimRol = sec.offsetHeight - H;
+    caixa = acha($(".nome")); k = (pe ? caixa.height : caixa.width) / 1591.4;
     const al = W * .62 + 260, ac = acha($(".acao")); vao = [ac.left - 18, ac.top - 6, ac.width + 36, ac.height + 18];
     /* um trilho por peça (símbolo e sete letras), todos na inclinação da órbita da marca */
     trilhos = MEIOS.map((m, i) => { const [x, y] = ponto(m, 77.5), lado = i % 2 ? 1 : -1; return { x, y, lado, al: Math.max(al, (lado > 0 ? W - x : x) * 1.1 + 120) }; });
@@ -254,7 +260,7 @@
     pedirGravura({ alvo: Math.max(pe ? 9000 : 21000, Math.round(N * 1.6)), N, beira: pe ? .42 : .27 }, (r) => {
       B = r; if (G) { enviar(r.T); G.atrib("pos", r.pos, 2); G.atrib("nr", r.nr, 2); G.atrib("mae", r.mae, 2); G.atrib("g", r.g, 4); }
       if (agora || t0 > 50) liga = 1;
-      syAnt = -1; pedir();
+      syAnt = -1; pedir(); filme.arma();
     }, agora);
   }
   function enviar(T) { for (const [n, v, q] of [["casa", casa, 2], ["vem", vem, 2], ["trilho", tri, 2], ["d", d, 4]]) { let w = v; if (T > N) { w = new Float32Array(T * q); w.set(v); } G.atrib(n, w, q); } }
@@ -318,16 +324,16 @@
   function chapa() { chapaPronta = true; const c = fazChapa(), meu = pedido, anda = (f) => { do { if (meu !== pedido || c.next().done) return; } while (f && f.timeRemaining() > 6); folga(anda); }; folga(anda); }
 
   /* ---------- Um quadro ---------- */
-  /* o estado inteiro sai da rolagem: sy é a rolagem, e sc é a que a cena já pode usar (espera a gravura ficar pronta) */
-  function estado(sy, sc) {
-    const q = lim((sc - Ha * .82) / Math.max(1, fimRol - H * .3 - Ha * .82)), u = tamanho(q), n0 = B ? B.n0 : 1, cheio = n0 + (1 - n0) * suave(q / .42);
+  /* o estado inteiro sai de dois números: p, as letras se recolhendo no símbolo; q, a gravura se fazendo */
+  function estado(p, q, cy = H / 2) {
+    const u = tamanho(q), n0 = B ? B.n0 : 1, cheio = n0 + (1 - n0) * suave(q / .42);
     /* a luz: começa no alto à esquerda; a rolagem a leva para a frente e depois para trás da marca */
     const f = (quieta ? 0 : Math.sin(t0 * .45) * .05) - .78 + q + suave((q - .16) / .72) * 2.34, lx = Math.sin(f) * Math.cos(.28), ly = Math.sin(f) * Math.sin(.63), lz = Math.cos(f), m = Math.hypot(lx, ly, lz);
-    return { q, u, sy, f, cheio, p: lim(sc / (Ha * .96)), cx: W / 2, cy: H / 2 + Math.max(0, Ha - sy), grava: suave(q / .3), noite: suave((q - .45) / .4), lx: lx / m, ly: ly / m, lz: lz / m,
+    return { q, u, f, cheio, p, cx: W / 2, cy, grava: suave(q / .3), noite: suave((q - .45) / .4), lx: lx / m, ly: ly / m, lz: lz / m,
       passo: (pe ? 2.15 : 3.15 * u0 / 14.2) * Math.pow(u / u0, .72) / Math.sqrt(cheio) };
   }
   function comPlaca(t, e, limpa) {
-    const gl = G.gl; for (const n of ["sy", "p", "u", "grava", "cheio", "noite", "passo"]) G.f(n, e[n]);
+    const gl = G.gl; for (const n of ["p", "u", "grava", "cheio", "noite", "passo"]) G.f(n, e[n]);
     G.f("t", t); G.f("centro", e.cx, e.cy); G.f("luz", e.lx, e.ly, e.lz);
     if (limpa) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     gl.drawArrays(gl.POINTS, 0, B && e.q > 0 ? B.T : N);
@@ -335,7 +341,7 @@
   /* a mesma conta do shader, ponto a ponto, para quem não tem placa de vídeo */
   const LUZ = Float32Array.from({ length: 513 }, (_, i) => { const q = i / 512; return (q * q * (3 - 2 * q)) ** 1.15 * 1.02; });
   function semPlaca(t, e, limpa) {
-    const { u, p, cx, cy, sy, grava, cheio, noite, lx, ly, lz, passo } = e, raio = ug * 48, sombra = 1 - noite, T = B && e.q > 0 ? B.T : N, solto = p < 1, bx = W / 2 / u + 1, by = Hc / u + 1, g0 = grao * 1.4;
+    const { u, p, cx, cy, grava, cheio, noite, lx, ly, lz, passo } = e, raio = ug * 48, sombra = 1 - noite, T = B && e.q > 0 ? B.T : N, solto = p < 1, bx = W / 2 / u + 1, by = Hc / u + 1, g0 = grao * 1.4;
     const pos = B && B.pos, nr = B && B.nr, g = B && B.g, mae = B && B.mae;
     if (limpa) X.limpa();
     for (let i = 0, j = 0, m = 0; i < T; i++, j += 2, m += 4) {
@@ -361,7 +367,7 @@
             e = w * (2 - w); const n = 1 - e, a = n * n * n, b = 3 * n * n * e, c = 3 * n * e * e, f = e * e * e, x0 = vem[j], y0 = vem[j + 1], x2 = tri[j], y2 = tri[j + 1];
             x = a * x0 + b * (x0 + (x2 - x0) * .62) + c * x2 + f * hx; y = a * y0 + b * (y0 + (y2 - y0) * .62) + c * y2 + f * hy;
           }
-          y -= sy; if (p > 0) v = lim(p * 1.75 - d[m + 3] * .75);
+          if (p > 0) v = lim(p * 1.75 - d[m + 3] * .75);
           if (v > 0) {
             v = v * v * (3 - 2 * v); const ax = pos[j] * u, ay = pos[j + 1] * u, h = Math.sqrt((ax + .01) * (ax + .01) + (ay + .01) * (ay + .01)) || 1, ex = (ax + .01) / h * raio * 1.35, ey = (ay + .01) / h * .304 * raio * 1.35;
             const n = 1 - v, a = n * n * n, b = 3 * n * n * v, c = 3 * n * v * v, f = v * v * v;
@@ -379,7 +385,7 @@
   }
   const opaca = (el, o) => { if (o < .004) o = 0; if (el.o === o) return; el.o = o; el.style.visibility = o ? "visible" : "hidden"; el.style.opacity = o; };
 
-  /* ---------- O relógio: parte na hora e só desenha à vista; com a rolagem, o que falta formar corre, para ninguém esperar ---------- */
+  /* ---------- O relógio: parte na hora e só desenha à vista; com a primeira rolada, o que falta formar corre, para ninguém esperar ---------- */
   function pedir() { if (!ped && vista && !document.hidden) ped = requestAnimationFrame(quadro); }
   function quadro(agora) {
     ped = 0; if (quieta) return parada();
@@ -387,19 +393,24 @@
     const dt = Math.min(.1, Math.max(0, agora - ant) / 1000); ant = agora; t0 += dt * (sy > 2 && t0 < 2 ? 3 : 1);
     if (B && liga < 1) liga = Math.min(1, liga + (sy > 2 ? dt / .35 : 1));
     pedir();
-    if (assentou && sy === syAnt && liga === 1 && (vez ^= 1)) return; /* formada e sem rolagem, a tinta só respira: basta um quadro sim, um não */
+    if (assentou && sy === syAnt && liga === 1 && !filme.tocando && troca === 1 && (vez ^= 1)) return; /* formada e sem nada tocando, a tinta só respira: basta um quadro sim, um não */
     syAnt = sy; if (!assentou) { desenhaTrilhos(t0); assentou = t0 > 1.9; } else if (!chapaPronta) chapa();
-    const e = estado(sy, sy * suave(liga)), q = e.q;
-    fTr.style.transform = `translate3d(0, ${-Math.round(sy * .5)}px, 0)`; opaca(fTr, suave((t0 + .2) / .3) * (1 - .4 * suave((t0 - 1) / .7)) * (1 - .6 * suave(sy / Ha)) * (1 - suave(q / .3)));
-    opaca(fCh, suave((q - .06) / .16) * (1 - suave((q - .3) / .26))); if (placa && fCh.o) fCh.style.transform = `scale(${Math.max(1, e.u / uc)})`;
+    /* qual das duas se vê: a logo ou a gravura. Trocou fora do filme, apaga e acende */
+    const falta = !B && !naCapa(), logo = falta || naCapa(); /* a gravura ainda está sendo feita no Worker: espera sem mostrar nada */
+    if (falta) mostra = null; else if (logo !== mostra) { if (filme.tocando || mostra === null) { troca = filme.tocando || logo ? 1 : .5; mostra = logo; } else if (troca === 1) troca = 0; }
+    if (troca < 1) { troca = Math.min(1, troca + dt / .34); if (troca >= .5) mostra = logo; }
+    const brilho = falta ? 0 : Math.abs(troca * 2 - 1); if (cv.o !== brilho) cv.style.opacity = cv.o = brilho;
+    const tf = logo && mostra !== false ? 0 : filme.t, p = lim(tf / P1), q = lim((tf - Q0) / (DURA - Q0)), e = estado(p, q); abre.classList.toggle("saiu", mostra === false || falta); topo.classList.toggle("com-marca", falta || (mostra === false && p > .8));
+    opaca(fTr, suave((t0 + .2) / .3) * (1 - .4 * suave((t0 - 1) / .7)) * (1 - .6 * p) * (1 - suave(q / .3)) * brilho);
+    opaca(fCh, suave((q - .06) / .16) * (1 - suave((q - .3) / .26)) * brilho); if (placa && fCh.o) fCh.style.transform = `scale(${Math.max(1, e.u / uc)})`;
     if (G) comPlaca(t0, e, true); else { semPlaca(t0, e, true); X.mostra(); }
     /* o texto: cada palavra aparece quando o núcleo já a alcança e a noite passou por ela */
-    const S = -Math.cos(e.f); for (const w of palavras) { const o = q < .5 ? 0 : Math.round(suave((S - .2 - .46 * w.s) / .14) * Math.max(suave((e.u * 22 - w.r) / 24), suave((q - .86) / .1)) * 50) / 50; if (o !== w.o) w.el.style.opacity = w.o = o; }
+    const S = -Math.cos(e.f); for (const w of palavras) { const o = q < .5 ? 0 : Math.round(suave((S - .2 - .46 * w.s) / .14) * Math.max(suave((e.u * 22 - w.r) / 24), suave((q - .86) / .1)) * brilho * 50) / 50; if (o !== w.o) w.el.style.opacity = w.o = o; }
   }
   /* movimento reduzido: os dois quadros finais, a marca formada e a gravura com a noite, parados e na ordem da página */
   function parada() {
     if (!B || parou) return; if (!textoPronto) medirTexto(); parou = true; t0 = 99; desenhaTrilhos(99); fTr.style.opacity = .6;
-    const faz = G ? comPlaca : semPlaca; faz(99, estado(0, 0), true); faz(99, { ...estado(0, 1e6), cy: Ha + H / 2 }, false); if (X) X.mostra();
+    const faz = G ? comPlaca : semPlaca; faz(99, estado(0, 0), true); faz(99, estado(1, 1, Ha + H / 2), false); if (X) X.mostra();
   }
 
   /* ---------- Começa ---------- */
@@ -409,8 +420,8 @@
     if (!quieta) for (const p of texto.children) { const ps = p.textContent.trim().split(/\s+/); p.textContent = ""; ps.forEach((s, i) => { const el = document.createElement("span"); el.textContent = s; if (i) p.append(" "); p.append(el); palavras.push({ el }); }); }
     t0 = scrollY > innerHeight * .5 ? 99 : lim(performance.now() / 1000 - .2, 0, .3); /* a página demorou a abrir: a formação já parte adiantada */
     medir(); await respira(); semear(); await respira(); G = await webgl(await resposta); if (!G) X = pixels(); ligar(); ant = performance.now(); raiz.classList.add("partiu"); pedir();
-    addEventListener("scroll", pedir, { passive: true }); document.addEventListener("visibilitychange", () => { ant = performance.now(); pedir(); });
-    new IntersectionObserver(([e]) => { vista = e.isIntersecting; ant = performance.now(); pedir(); }).observe(sec);
+    const rola = () => { if (filme.pronto) capa = scrollY <= 4; pedir(); }; capa = scrollY <= 4; addEventListener("scroll", rola, { passive: true }); document.addEventListener("visibilitychange", () => { ant = performance.now(); pedir(); });
+    new IntersectionObserver((es) => { vista = es[es.length - 1].isIntersecting; ant = performance.now(); pedir(); }).observe(sec);
     if (G) cv.addEventListener("webglcontextlost", desiste);
     if (document.fonts) document.fonts.ready.then(() => { if (textoPronto) medirTexto(); pedir(); });
     /* refaz a medida quando a janela muda (a barra do navegador do celular não conta) */
@@ -419,7 +430,6 @@
   /* deu errado: fica a página sem a cena, com a logo do arquivo e o texto inteiro */
   function desiste() { vista = false; parou = true; raiz.classList.remove("cena", "quieta"); for (const w of palavras) w.el.style.opacity = ""; }
 
-  /* a marca do menu só entra quando a grande já se desfez: nunca duas ao mesmo tempo */
-  const topo = document.querySelector(".site-header"), vira = () => topo.classList.toggle("com-marca", scrollY > innerHeight * .55);
-  addEventListener("scroll", vira, { passive: true }); requestAnimationFrame(vira);
+  /* com movimento reduzido, a marca do menu entra quando a grande já saiu da tela; na cena, quem decide é o quadro */
+  if (quieta) { const vira = () => topo.classList.toggle("com-marca", scrollY > innerHeight * .55); addEventListener("scroll", vira, { passive: true }); requestAnimationFrame(vira); }
 })();

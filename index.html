@@ -24,7 +24,7 @@
 <script>(function (c) { c.add("cena"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) c.add("quieta"); if ("onpagereveal" in window) c.add("vt"); })(document.documentElement.classList)</script>
 <link rel="stylesheet" href="assets/css/site.css?v=091e7e18">
 <link rel="stylesheet" href="assets/css/gravura.css?v=8bb89477">
-<link rel="stylesheet" href="assets/css/paginas.css?v=f5053c0e">
+<link rel="stylesheet" href="assets/css/paginas.css?v=716d4500">
 <style>
 /* A primeira tela (assets/js/entrada.js). Sem JavaScript, fica a logo do arquivo, a ação e o texto, na ordem. Com ele, a classe "cena" liga a sequência; "quieta" é o movimento reduzido. */
 html { background: #0D0F12; }
@@ -45,12 +45,15 @@ html { background: #0D0F12; }
 .fala { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-content: center; padding: var(--header-h) var(--gutter); text-align: center; }
 .fala-texto > * { max-width: 560px; margin-inline: auto; text-wrap: pretty; }
 .frase { font: 400 clamp(23px, 2.1vw, 32px)/1.24 var(--serif); letter-spacing: -.014em; }
-.fala-texto .apoio { margin-top: 24px; max-width: 460px; font: 400 clamp(17px, 1.3vw, 19px)/1.55 var(--serif); color: #B9BDC3; }
-/* a cena: o palco fica preso na tela enquanto a rolagem conta a sequência */
+.fala-texto .apoio { margin: 24px auto 0; max-width: 460px; font: 400 clamp(17px, 1.3vw, 19px)/1.55 var(--serif); color: #B9BDC3; }
+/* a cena: toca sozinha na primeira rolada, com a tela presa por um trecho curto; a rolagem nunca é travada */
 .cena .cenario { display: block; position: absolute; inset: 0; pointer-events: none; }
 .palco { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
-.cena .entrada { height: 340vh; height: 340svh; }
-.cena .fala { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+.cena .entrada { height: 195vh; height: calc(100lvh + 95svh); } /* a tela e um trecho curto em que ela fica presa */
+.cena .abre { position: sticky; top: 0; }
+.cena .abre .pe { transition: opacity .25s linear; }
+.cena .abre.saiu .pe { opacity: 0; visibility: hidden; transition: opacity .15s linear, visibility 0s .15s; }
+.cena .fala { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-top: -100vh; margin-top: min(-100svh, -560px); pointer-events: none; }
 .cena .fala-texto span { opacity: 0; }
 .cena:not(.com-frase) .frase, .cena:not(.com-texto) .apoio { content-visibility: hidden; }
 .cena .entrada .acao { opacity: 0; }
@@ -58,7 +61,8 @@ html { background: #0D0F12; }
 @keyframes acao-chega { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .quieta .palco { position: relative; height: 100%; }
 .quieta .entrada { height: auto; }
-.quieta .fala { position: relative; height: auto; }
+.quieta .abre { position: relative; }
+.quieta .fala { position: relative; height: auto; margin-top: 0; }
 .quieta .entrada .acao, .quieta.partiu .entrada .acao { opacity: 1; animation: none; }
 /* o menu por cima da cena: à vista desde o começo, sem vidro e sem fio; a marca dele espera a grande se desfazer */
 .page-home .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -67,6 +71,7 @@ html { background: #0D0F12; }
 .cena .page-home .com-marca .brand { opacity: 1; visibility: visible; }
 html:not(.vt) .page-home main { animation: none; }
 @media (max-width: 760px) {
+  .cena:not(.quieta) .entrada { height: 160vh; height: calc(100lvh + 60svh); }
   .nome { left: 16px; right: auto; top: calc(var(--header-h) + 8px); bottom: 24px; transform: none; aspect-ratio: 155 / 1591.4; }
   .nome img { position: absolute; left: 0; bottom: 0; width: calc(100svh - var(--header-h) - 32px); max-width: none; transform: rotate(-90deg); transform-origin: 0 100%; margin-left: calc((100svh - var(--header-h) - 32px) * .0974); }
   .pe { right: 20px; top: auto; bottom: 24px; }
@@ -99,7 +104,7 @@ html:not(.vt) .page-home main { animation: none; }
   <canvas aria-hidden="true"></canvas>
   <div>
     <p class="nome-p">FOX</p>
-    <p class="para">Para provedores de internet</p>
+    <p class="para">Em produção na Info Missões</p>
     <h2 id="fox-t">Pedidos da equipe resolvidos direto no sistema de gestão.</h2>
     <ul><li>Situação financeira do assinante</li><li>Credenciais de conexão (PPPoE)</li><li>Limpeza de MAC</li><li>Sequência de reparo</li><li>Link de pagamento</li></ul>
     <a class="acao" href="fox.html">Ver detalhes</a>
@@ -143,15 +148,16 @@ html:not(.vt) .page-home main { animation: none; }
     <div class="foot-grid">
       <div><h2>Missão</h2><p>A Athomon desenvolve assistentes de inteligência artificial que operam dentro dos sistemas das empresas, com permissão e registro de cada ação.</p></div>
       <div><h2>Produto</h2><ul><li><a href="fox.html">FOX</a></li><li><a href="seguranca.html">Segurança</a></li><li><a href="politica-de-agentes.html">Política de agentes</a></li></ul></div>
-      <div><h2>Empresa</h2><ul><li><a href="o-nome.html">O nome</a></li><li><a href="contato.html">Contato</a></li><li><a href="mailto:murilo@athomon.com">murilo@athomon.com</a></li></ul></div>
+      <div><h2>Empresa</h2><ul><li><a href="o-nome.html">O nome</a></li><li><a href="contato.html">Contato</a></li><li><a href="mailto:murilovieirax@gmail.com">murilovieirax@gmail.com</a></li></ul></div>
     </div>
     <div class="foot-mark" aria-hidden="true"><svg class="full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1591.4 155.0"><defs><pattern id="favo" width="5.4" height="9.35" patternUnits="userSpaceOnUse"><g fill="currentColor"><circle cx="1.35" cy="2.34" r="1.85"/><circle cx="4.05" cy="7.01" r="1.85"/></g></pattern><mask id="gap-f" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><circle cx="60" cy="60" r="27" fill="#000"/></mask><mask id="marca-f" maskUnits="userSpaceOnUse" x="0" y="0" width="1592" height="155"><g transform="translate(148.8 77.5) scale(3.1) translate(-60 -60)"><ellipse cx="60" cy="60" rx="46" ry="14" transform="rotate(-20 60 60)" fill="none" stroke="#fff" stroke-width="8" mask="url(#gap-f)"/><circle cx="60" cy="60" r="22" fill="#fff"/></g><g transform="translate(381.0 147.5) scale(0.2 -0.2)" fill="#fff"><path transform="translate(0 0)" d="M474 180 554 0H688L345 739L3 0H136L216 180ZM345 502 441 280H250Z"/><path transform="translate(850 0)" d="M8 591H193V0H311V591H496V700H8Z"/><path transform="translate(1514 0)" d="M548 700V430H196V700H78V0H196V321H548V0H666V700Z"/><path transform="translate(2418 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(3381 0)" d="M208 426 421 65 635 426 683 0H805L709 735L421 260L134 735L38 0H160Z"/><path transform="translate(4384 0)" d="M163 350Q163 422 194.0 478.5Q225 535 278.5 567.0Q332 599 401 599Q472 599 525.5 567.0Q579 535 609.0 478.5Q639 422 639 350Q639 278 608.5 222.0Q578 166 524.5 133.5Q471 101 401 101Q332 101 278.5 133.5Q225 166 194.0 222.0Q163 278 163 350ZM38 350Q38 272 65.0 205.0Q92 138 141.0 89.0Q190 40 256.5 12.5Q323 -15 401 -15Q481 -15 547.0 12.5Q613 40 662.0 89.0Q711 138 738.0 205.0Q765 272 765 350Q765 429 738.0 495.0Q711 561 661.5 609.5Q612 658 546.0 685.5Q480 713 401 713Q324 713 257.5 685.5Q191 658 141.5 609.5Q92 561 65.0 495.0Q38 429 38 350Z"/><path transform="translate(5347 0)" d="M589 700V230L78 735V0H194V470L705 -35V700Z"/></g></mask></defs><rect width="1591.4" height="155" fill="url(#favo)" mask="url(#marca-f)"/></svg></div>
     <div class="legal"><span>&copy; <span id="year">2026</span> Athomon</span><span lang="en">Atom by atom.</span></div>
   </div>
 </footer>
-<script src="assets/js/entrada.js?v=e1ea106c" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
+<script src="assets/js/filme.js?v=0257ac30" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
+<script src="assets/js/entrada.js?v=edbecf6a" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
 <script src="assets/js/site.js?v=aea04967" defer></script>
-<script src="assets/js/gravura.js?v=160ef4c9" defer></script>
+<script src="assets/js/gravura.js?v=bd3ac9cf" defer></script>
 <script src="assets/js/casa-cena.js?v=ab8609b2" defer></script>
 </body>
 </html>

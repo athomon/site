@@ -15,6 +15,7 @@ HTML, CSS e JS puros. Sem build, sem dependências. Publicável no GitHub Pages 
 - `assets/css/gravura.css`: a linguagem comum (noite com grão, pontos, menu, rodapé), em `<body class="noite">`.
 - `assets/css/fox.css` (FOX) e `assets/css/paginas.css` (as outras, e a home abaixo da primeira tela).
 - `assets/js/gravura.js`: a oficina dos desenhos em pontos. Desenha em WebGL com placa de vídeo e direto nos pixels sem ela, só à vista.
+- `assets/js/filme.js`: as cenas que tocam sozinhas, no tempo delas, quando a seção chega à tela: a primeira tela da home, o caminho do pedido (FOX), os níveis (Política) e as letras (O nome). Nunca trava a rolagem; rolar forte, clicar ou apertar uma tecla leva ao fim; toca uma vez por visita (`sessionStorage`).
 - As cenas: `fox-cena.js`, `politica-cena.js`, `paginas-cena.js` (Segurança, O nome, Contato, 404) e `casa-cena.js` (home).
 - Com movimento reduzido, os desenhos ficam parados. Sem JavaScript, fica todo o texto.
 - O laranja só aparece na marca da FOX.
@@ -24,7 +25,7 @@ HTML, CSS e JS puros. Sem build, sem dependências. Publicável no GitHub Pages 
 Nenhuma página usa mais os vídeos e imagens do Higgsfield (`assets/media`, `baixar-midia.bat`) nem `motion.js`, `fox.js`, `nome.js` e `home.js`. Os arquivos continuam no repositório.
 
 ## Primeira tela
-A página inicial abre com a marca se formando, e a rolagem conta uma sequência só, com os mesmos pontos: as letras se recolhem no símbolo, o símbolo cresce e vira gravura em pontilhado, a luz dá a volta, e o texto sobre a Athomon aparece na noite dela. Vem das direções A e B de `direcoes-6/`.
+A página inicial abre com a marca se formando. Na primeira rolada, uma sequência só toca sozinha, com os mesmos pontos: as letras se recolhem no símbolo, o símbolo cresce e vira gravura em pontilhado, a luz dá a volta, e o texto sobre a Athomon aparece na noite dela. Vem das direções A e B de `direcoes-6/`.
 O código está em `assets/js/entrada.js`; o estilo, no `index.html`. Com placa de vídeo desenha em WebGL; sem ela, direto nos pixels. Com movimento reduzido, a marca formada e a gravura ficam paradas. Sem JavaScript, ficam a logo do arquivo, o menu e o texto.
 Ao mudar o `entrada.js`, troque o `?v=` dele no `index.html`.
 A abertura PROTEGER saiu da página em 19/12/2026; o arquivo continua em `assets/abertura/proteger.svg`.

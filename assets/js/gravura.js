@@ -47,25 +47,44 @@
     if (!gl) return false; const i = gl.getExtension("WEBGL_debug_renderer_info");
     return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
   }
-  /* quem pergunta pela placa é um Worker: a primeira conversa com ela pode prender a página. Demorou, segue sem ela */
-  const sondar = () => new Promise((r) => {
-    if (!window.OffscreenCanvas || !window.Worker) return r("talvez");
-    let w, url, x; const fim = (v) => { clearTimeout(x); if (w) w.terminate(); URL.revokeObjectURL(url); r(v); };
-    try {
-      url = URL.createObjectURL(new Blob([`${deVerdade} let v = "talvez"; try { v = deVerdade(new OffscreenCanvas(1, 1).getContext("webgl", ${JSON.stringify(ATRIB)})); } catch (e) {} postMessage(v);`], { type: "text/javascript" }));
-      w = new Worker(url); x = setTimeout(fim, 450, false); w.onmessage = (e) => fim(e.data); w.onerror = () => fim("talvez");
-    } catch (e) { fim("talvez"); }
-  });
   const CORES = [[244, 244, 241], [228, 99, 31]]; /* 0: o branco gelo; 1: o laranja, que só a marca da FOX usa */
   const VS = `attribute vec2 p; attribute vec3 d; uniform vec2 tela; uniform float dpr; varying float a; varying float c;
   void main() { float s = d.x * dpr; a = d.y * min(1., s); c = d.z; gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., 0., 1.); gl_PointSize = s + 1.; }`;
   const FS = `precision mediump float; varying float a; varying float c;
   void main() { float r = length(gl_PointCoord - .5); gl_FragColor = vec4(mix(vec3(.957, .957, .945), vec3(.894, .388, .122), c), 1.) * a * (1. - smoothstep(.34, .5, r)); }`;
-  function comPlaca(cv) {
-    const gl = cv.getContext("webgl", ATRIB); if (!gl || !deVerdade(gl)) return null;
+  /* monta o programa dos pontos. Serve à página e ao Worker */
+  function programa(gl, VS, FS) {
     const pr = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); gl.attachShader(pr, sh); }
-    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.linkProgram(pr); return gl.getProgramParameter(pr, gl.LINK_STATUS) ? pr : null;
+  }
+  /* o que roda no Worker: diz se há placa e, havendo, já faz nela um primeiro desenho igual aos da página */
+  function ensaio(ATRIB, VS, FS) {
+    let v = "talvez", gl; try { gl = new OffscreenCanvas(8, 8).getContext("webgl", ATRIB); v = deVerdade(gl); } catch (e) {}
+    postMessage(v); if (v !== true) return;
+    try {
+      const pr = programa(gl, VS, FS); gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      const p = gl.getAttribLocation(pr, "p"), d = gl.getAttribLocation(pr, "d"); gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(d);
+      gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(d, 3, gl.FLOAT, false, 20, 8);
+      gl.uniform2f(gl.getUniformLocation(pr, "tela"), 8, 8); gl.uniform1f(gl.getUniformLocation(pr, "dpr"), 1);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([4, 4, 3, 1, 0]), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, 1); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    } catch (e) {}
+    postMessage("pronta");
+  }
+  /* quem fala primeiro com a placa é um Worker: o primeiro desenho pode levar um quarto de segundo, e na página isso prenderia a rolagem.
+     Se a placa não responde em 450 ms, segue sem ela; se responde, o ensaio tem mais 600 ms, e depois disso a página a usa de qualquer jeito */
+  const sondar = () => new Promise((r) => {
+    if (!window.OffscreenCanvas || !window.Worker) return r("talvez");
+    let w, url, x; const fim = (v) => { clearTimeout(x); if (w) w.terminate(); URL.revokeObjectURL(url); r(v); };
+    try {
+      url = URL.createObjectURL(new Blob([`${deVerdade} ${programa} (${ensaio})(${JSON.stringify(ATRIB)}, ${JSON.stringify(VS)}, ${JSON.stringify(FS)});`], { type: "text/javascript" }));
+      w = new Worker(url); x = setTimeout(fim, 450, false); w.onerror = () => fim("talvez");
+      w.onmessage = (e) => { if (e.data !== true) return fim(e.data); clearTimeout(x); x = setTimeout(fim, 600, true); };
+    } catch (e) { fim("talvez"); }
+  });
+  function comPlaca(cv) {
+    const gl = cv.getContext("webgl", ATRIB); if (!gl || !deVerdade(gl)) return null;
+    const pr = programa(gl, VS, FS); if (!pr) return null;
     gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     const p = gl.getAttribLocation(pr, "p"), d = gl.getAttribLocation(pr, "d"); gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(d);
@@ -122,7 +141,7 @@
     if (!mede()) return null;
     addEventListener("scroll", pedir, { passive: true });
     document.addEventListener("visibilitychange", () => { ant = 0; pedir(); });
-    new IntersectionObserver(([e]) => { vista = e.isIntersecting; ant = 0; pedir(); }).observe(cv);
+    new IntersectionObserver((es) => { vista = es[es.length - 1].isIntersecting; ant = 0; pedir(); }).observe(cv);
     cv.addEventListener("webglcontextlost", () => { vista = false; if (aoSair) aoSair(); });
     let w0 = innerWidth, h0 = innerHeight; addEventListener("resize", () => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 120) return; w0 = innerWidth; h0 = innerHeight; if (mede()) { ant = 0; pedir(); } });
     return { pedir, adianta(s) { t += s; }, refaz() { if (mede()) { ant = 0; pedir(); } } };
@@ -173,10 +192,12 @@
       },
       parado: () => u >= 1 && !vivas[k]
     }).then((r) => (api = r));
-    return { pronto, vira(n) { if (n === k || !F) return k = n; de.set(at); k = n; u = 0; tk = 0; if (api) api.pedir(); } };
+    return { pronto, vira(n) { if (n === k || !F) return k = n; de.set(at); k = n; u = 0; tk = 0; if (api) api.pedir(); },
+      /* vai direto, sem a passagem; antes de a chapa existir, ela já nasce nessa forma */
+      salta(n) { k = n; u = 1; nasceu = true; if (F) { at.set(F[n]); de.set(F[n]); if (api) api.pedir(); } } };
   }
   /* as cenas abaixo da primeira tela só são preparadas quando se aproximam */
-  function perto(el, f, folga = "30% 0px") { if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); f(el); } }, { rootMargin: folga }); o.observe(el); }
+  function perto(el, f, folga = "30% 0px") { if (!el) return; const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); f(el); } }, { rootMargin: folga }); o.observe(el); }
   /* dá a classe "viva" a cada linha quando ela chega à tela */
   function avivar(sel) { const o = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("viva"); o.unobserve(e.target); } }, { rootMargin: "0px 0px -12% 0px" }); document.querySelectorAll(sel).forEach((el) => o.observe(el)); }
   function fundo(cv, W, H, n, s = 88) { /* os traços à mão e as poucas estrelas */

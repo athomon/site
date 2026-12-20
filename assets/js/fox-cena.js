@@ -1,10 +1,10 @@
 /* ATHOMON — página da FOX.
    1. O caminho de um pedido: as mesmas marcas do começo ao fim. Os pontos formam a raposa e o nome; com a rolagem, as letras viram o
-      sistema da empresa (uma esfera feita de fileiras de registros); um ponto só, o pedido, percorre o trilho, entra na FOX, para na trava,
+      sistema da empresa (uma esfera feita de fileiras de registros). Daí em diante a cena toca sozinha (filme.js): um ponto só, o pedido, percorre o trilho, entra na FOX, para na trava,
       passa depois da confirmação e chega ao sistema; e as fileiras se desenrolam em linhas de registro.
    2. Em desenvolvimento: quatro esferas, cada uma formada até onde a entrega está.
    3. Arquitetura: as cinco órbitas em volta da FOX.
-   Precisa de gravura.js. Os textos moram no HTML; aqui só se decide quando cada um aparece. */
+   Precisa de gravura.js e filme.js. Os textos moram no HTML; aqui só se decide quando cada um aparece. */
 (() => {
   "use strict";
   const raiz = document.documentElement, G = window.Gravura; if (!G || !raiz.classList.contains("cena")) return;
@@ -17,10 +17,14 @@
   const sec = document.querySelector(".fx");
   function pedido() {
     const $ = (s) => sec.querySelector(s), img = $(".fx-nome img"), let_ = $(".fx-nome svg"), fTr = $(".trilhos"), roteiro = $(".fx-roteiro");
-    const pe_ = $(".fx-pe"), oque = $(".fx-oque"), caso = $(".fx-pedido"), partes = [...sec.querySelectorAll(".fx-frase span")], falas = [...sec.querySelectorAll(".fx-falas li")], ttl = $(".ttl"), sim = $(".fx-sim"), nao = $(".fx-nao");
+    const pe_ = $(".fx-pe"), oque = $(".fx-oque"), caso = $(".fx-pedido"), partes = [...sec.querySelectorAll(".fx-frase span")], falas = [...sec.querySelectorAll(".fx-falas li")], ttl = $(".ttl"), sim = $(".fx-sim");
     const letras = let_.querySelector("path").getAttribute("d");
     /* onde cada etapa começa, em alturas de tela */
     const INI = 1.4, DUR = .66, PASSOS = 5, PEDE = 45, SOBRA = 28;
+    /* o filme: quanto dura cada etapa, em segundos. O tempo vira a posição que a rolagem daria, e o resto da cena não sabe a diferença */
+    const TEMPOS = [1.5, 2.6, 2.1, 1.2, 1.5], DURA = TEMPOS.reduce((a, b) => a + b, 0);
+    const etapaEm = (t) => { let k = 0; while (k < PASSOS && t >= TEMPOS[k]) t -= TEMPOS[k++]; return k + (k < PASSOS ? t / TEMPOS[k] : 0); };
+    const rolou = () => Math.max(0, scrollY - sec.offsetTop), inicio = () => INI * H;
     let W, H, pe, M, S, T, R, hM, esc, rail, marca, sis, nm, ns, passo, geo, slots, L0, nLin, alvo, syAnt = -1, etapa = -9;
 
     /* a esfera: deitada na inclinação da marca e virada um pouco para quem olha */
@@ -82,11 +86,17 @@
       if (e === 3) { const r = Math.round(mistura(PEDE, SOBRA, lim(u3 / .8))), s = "0:" + r; if (ttl.textContent !== s) ttl.textContent = s; sim.classList.toggle("feito", u3 > .8); }
     }
 
-    function quadro(P, t) {
-      const sy = quieta ? 0 : Math.max(0, scrollY - sec.offsetTop); syAnt = sy;
+    let dentro = null, troca = 1, filme, telaPontos = null;
+    function quadro(P, t, dt) {
+      /* antes do caminho, quem manda é a rolagem; no caminho, o filme. Voltar para cima depois de ver apaga e acende, sem repetir */
+      const real = quieta ? 0 : rolou(), quer = !quieta && (filme.tocando || (filme.pronto && real > inicio() - H * (dentro ? .12 : .02)));
+      if (quer !== dentro) { if (dentro === null || filme.tocando) { dentro = quer; troca = 1; } else if (troca === 1) troca = 0; }
+      if (troca < 1) { troca = Math.min(1, troca + (dt || .016) / .34); if (troca >= .5) dentro = quer; }
+      const cv = telaPontos || (telaPontos = $(".pontos")), brilho = Math.abs(troca * 2 - 1); if (cv.o !== brilho) cv.style.opacity = cv.o = brilho;
+      const sy = dentro ? inicio() + etapaEm(filme.t) * DUR * H : Math.min(real, inicio() - 1); syAnt = real;
       const e = (k) => lim((sy - passoDe(k)) / (DUR * H)), e1 = e(1), e2 = e(2), e3 = e(3), e4 = e(4), e5 = e(5);
       const p = suave(sy / (H * .85)), et = sy < H * .5 ? -1 : sy < passoDe(1) ? 0 : Math.min(PASSOS, 1 + Math.floor((sy - passoDe(1)) / (DUR * H)));
-      textos(et, e3, e5, sy); if (sy > 2 && t < 1.2) api && api.adianta(.04);
+      textos(et, e3, e5, sy); if (real > 2 && t < 1.2) api && api.adianta(.04);
       fTr.style.transform = `translate3d(0, ${-Math.round(Math.min(H * .25, sy * .06))}px, 0)`;
       const fimP = suave(e5 / .5), m = [mistura(mistura(marca.ox, M[0], p), pe ? W - 20 - hM * .44 : S[0], fimP), mistura(mistura(marca.oy, M[1], p), pe ? M[1] - hM * .2 : S[1], fimP)], k = mistura(1, esc, p);
 
@@ -153,9 +163,8 @@
     }
 
     let api = null;
-    sim.addEventListener("click", () => scrollTo({ top: sec.offsetTop + passoDe(4) + DUR * H * .66, behavior: quieta ? "auto" : "smooth" }));
-    nao.addEventListener("click", () => scrollTo({ top: sec.offsetTop + passoDe(1) + DUR * H * .3, behavior: quieta ? "auto" : "smooth" }));
-    return palco($(".pontos"), { medir, quadro, grande: true, parado: (t) => t > 1.4 && Math.abs(scrollY - sec.offsetTop - syAnt) < .5, aoSair: desiste }).then((r) => { api = r; if (!r) return desiste(); raiz.classList.add("partiu"); if (document.fonts) document.fonts.ready.then(r.refaz); });
+    filme = window.Filme("pedido", { dura: DURA, comeca: 0, onde: () => [rolou() - inicio(), sec.offsetHeight - roteiro.offsetHeight - inicio()], aoMudar: () => api && api.pedir() });
+    return palco($(".pontos"), { medir, quadro, grande: true, parado: (t) => t > 1.4 && !filme.tocando && troca === 1 && Math.abs(scrollY - sec.offsetTop - syAnt) < .5, aoSair: desiste }).then((r) => { api = r; if (!r) return desiste(); raiz.classList.add("partiu"); filme.arma(); if (document.fonts) document.fonts.ready.then(r.refaz); });
   }
 
   /* ================= 2. Em desenvolvimento ================= */
