@@ -87,7 +87,7 @@
       float v = clamp(p * 1.75 - d.w * .75, 0., 1.); v = v * v * (3. - 2. * v);
       vec2 f = pos * u, dir = normalize(f + vec2(.01)), el = vec2(dir.x, dir.y * .304) * raio * 1.35, orb = centro + vec2(el.x * .94 + el.y * .342, -el.x * .342 + el.y * .94);
       q = cub(q, mix(q, vec2(centro.x + raio * 1.5, q.y + 250.), .8), orb, centro + f, v);
-      s = mix(mix(grao0, grao, e), graoS, v) * (1. + .17 * e * sin(casa.x * .0105 + casa.y * .006 - t * 1.35 + d.y * .16)) * d.z;
+      s = mix(mix(grao0, grao, e), graoS, v) * (1. + .17 * e * sin(casa.x * .0105 + casa.y * .006 - t * 1.35 + d.y * .16)) * mix(d.z, max(d.z, .88), v); /* o ponto miúdo do nome cresce ao chegar no símbolo */
       s = mix(s, sB, grava) * k;
     } else {
       float w = smoothstep(0., .14, cheio * 1.14 - g.w); q = centro + mix(mae, pos, w) * u; s = sB * k * w; a = 1.;
@@ -210,7 +210,7 @@
   }
 
   /* ---------- As medidas ---------- */
-  let W, H, Hc, D, pe, N, k, caixa, trilhos, vao, Ha, ug, uf, u0, uc, grao, graoS, casa, vem, tri, d, B = null, liga = 0, G, X, parou = false;
+  let W, H, Hc, D, pe, alto, N, k, caixa, trilhos, vao, Ha, ug, uf, u0, uc, grao, graoS, casa, vem, tri, d, B = null, liga = 0, G, X, parou = false;
   const topo = document.querySelector(".site-header"); let mostra = null; /* nunca duas marcas ao mesmo tempo: a do menu só entra quando a grande já se desfez */
   let feitos = [], assentou = false, chapaPronta = false, t0 = 0, ant = -1, ped = 0, vez = 0, syAnt = -1, vista = true;
   const palavras = [], texto = $(".fala-texto");
@@ -218,39 +218,49 @@
   const P1 = 1.25, Q0 = 1, DURA = 3.7; let capa = true, troca = 1;
   const filme = window.Filme("inicio", { dura: DURA, comeca: -.005, onde: () => [scrollY - sec.offsetTop, sec.offsetHeight - Hc], aoMudar: () => { if (filme.pronto) capa = false; pedir(); } });
   const naCapa = () => !filme.tocando && (!filme.pronto || capa);
-  const ponto = (x, y) => pe ? [caixa.left + y * k, caixa.bottom - x * k] : [caixa.left + x * k, caixa.top + y * k]; /* da unidade do arquivo para a janela; em pé no celular */
+  /* da unidade do arquivo para a janela. No celular em pé (alto), o símbolo vai em cima e o nome embaixo, como em logo-vertical-branco.svg */
+  const EMPE = matchMedia("(max-width: 760px) and (orientation: portrait)"), VEZES = 12.744 / 3.1;
+  const ponto = (x, y) => alto ? (x < 340 ? [caixa.left + (605.2 + (x - 148.8) * VEZES) * k, caixa.top + (312.4 + (y - 77.5) * VEZES) * k] : [caixa.left + (x - 381) * k, caixa.top + (y + 747.3) * k])
+    : pe ? [caixa.left + y * k, caixa.bottom - x * k] : [caixa.left + x * k, caixa.top + y * k];
   const acha = (el) => { const r = el.getBoundingClientRect(), s = sec.getBoundingClientRect(); return { left: r.left - s.left, top: r.top - s.top, bottom: r.bottom - s.top, width: r.width, height: r.height }; };
   const tamanho = (q) => { const x = lim(q / .92); return ug * Math.pow(uf / ug, x * (.55 + .45 * suave(x))); };
 
   function medir() {
-    pe = innerWidth <= 760; W = palco.clientWidth; Hc = palco.clientHeight; Ha = abre.offsetHeight; H = quieta ? fala.offsetHeight : Hc;
-    caixa = acha($(".nome")); k = (pe ? caixa.height : caixa.width) / 1591.4;
+    pe = innerWidth <= 760; alto = EMPE.matches; W = palco.clientWidth; Hc = palco.clientHeight; Ha = abre.offsetHeight; H = quieta ? fala.offsetHeight : Hc;
+    caixa = acha($(".nome")); k = alto ? caixa.width / 1210.4 : (pe ? caixa.height : caixa.width) / 1591.4;
     const al = W * .62 + 260, ac = acha($(".acao")); vao = [ac.left - 18, ac.top - 6, ac.width + 36, ac.height + 18];
     /* um trilho por peça (símbolo e sete letras), todos na inclinação da órbita da marca */
     trilhos = MEIOS.map((m, i) => { const [x, y] = ponto(m, 77.5), lado = i % 2 ? 1 : -1; return { x, y, lado, al: Math.max(al, (lado > 0 ? W - x : x) * 1.1 + 120) }; });
-    ug = (pe ? W * .74 : Math.min(W * .415, H * .9)) / 96; u0 = pe ? (W - 22) / 95 : Math.min((W - 56) / 95, H * .0158);
+    if (alto) [.14, .23, .7, .79, .9].forEach((y, i) => trilhos.push({ x: W * (i % 2 ? .3 : .72), y: Ha * y, lado: i % 2 ? 1 : -1, al, meia: 0 })); /* só de fundo: sem eles, o alto e o pé da tela ficam vazios */
+    ug = (alto ? W - 16 : pe ? W * .74 : Math.min(W * .415, H * .9)) / 96; u0 = pe ? (W - 22) / 95 : Math.min((W - 56) / 95, H * .0158);
   }
   /* os pontos: uma grade dentro do desenho real da logo */
   function semear() {
     const cx = Math.cos(INCL), cy = Math.sin(INCL);
-    const passo = pe ? 2.9 : lim(W / 360, 3.1, 4.4), rnd = semente(20261219), ow = Math.ceil(1591.4 * k), oh = Math.ceil(155 * k), of = document.createElement("canvas"); of.width = ow; of.height = oh;
-    const o = of.getContext("2d", { willReadFrequently: true }); o.scale(k, k); o.save(); o.translate(148.8, 77.5); simbolo(o, 3.1); o.restore();
-    o.translate(381, 147.5); o.scale(.2, -.2); for (const [x, t] of LETRAS) { o.save(); o.translate(x, 0); o.fill(new Path2D(t)); o.restore(); }
-    const im = o.getImageData(0, 0, ow, oh).data, P = []; let lin = 0;
-    for (let y = passo / 2; y < oh; y += passo * .866, lin++) for (let x = (lin % 2 ? passo : passo / 2); x < ow; x += passo) if (im[((y | 0) * ow + (x | 0)) * 4 + 3] > 130) P.push([x / k, y / k]);
+    const passo = alto ? 3.4 : pe ? 2.9 : lim(W / 360, 3.1, 4.4), miudo = alto ? lim(W / 280, 1.25, 2.9) : passo, rnd = semente(20261219), P = [];
+    /* um pedaço do arquivo, de x0 em diante, na escala em que ele aparece na tela */
+    const grade = (x0, larg, k, passo) => {
+      const ow = Math.ceil(larg * k), oh = Math.ceil(155 * k), of = document.createElement("canvas"); of.width = ow; of.height = oh;
+      const o = of.getContext("2d", { willReadFrequently: true }); o.scale(k, k); o.translate(-x0, 0); o.save(); o.translate(148.8, 77.5); simbolo(o, 3.1); o.restore();
+      o.translate(381, 147.5); o.scale(.2, -.2); for (const [x, t] of LETRAS) { o.save(); o.translate(x, 0); o.fill(new Path2D(t)); o.restore(); }
+      const im = o.getImageData(0, 0, ow, oh).data; let lin = 0;
+      for (let y = passo / 2; y < oh; y += passo * .866, lin++) for (let x = (lin % 2 ? passo : passo / 2); x < ow; x += passo) if (im[((y | 0) * ow + (x | 0)) * 4 + 3] > 130) P.push([x0 + x / k, y / k]);
+    };
+    if (alto) { grade(0, 300, k * VEZES, passo); grade(381, 1210.4, k, miudo); } /* o nome é menor que o símbolo: pede ponto mais miúdo */
+    else grade(0, 1591.4, k, passo);
     for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; }
     N = P.length; casa = new Float32Array(N * 2); vem = new Float32Array(N * 2); tri = new Float32Array(N * 2); d = new Float32Array(N * 4);
     for (let i = 0; i < N; i++) {
       const [lx, ly] = P[i]; let q = 0; for (let j = 1; j < 8; j++) if (Math.abs(MEIOS[j] - lx) < Math.abs(MEIOS[q] - lx)) q = j;
-      const T = trilhos[q], f = (rnd() - .5) * 5, longe = T.lado * T.al * (.55 + rnd() * .45), perto = T.lado * ((pe ? 60 : 110) + rnd() * 60), s = rnd();
+      const T = trilhos[q], f = (rnd() - .5) * 5, longe = T.lado * T.al * (.55 + rnd() * .45), perto = T.lado * ((alto && !q ? W * .42 : pe ? 60 : 110) + rnd() * 60), s = rnd();
       casa.set(ponto(lx, ly), i * 2); vem.set([T.x + cx * longe - cy * f, T.y + cy * longe + cx * f], i * 2); tri.set([T.x + cx * perto - cy * f, T.y + cy * perto + cx * f], i * 2);
       /* o símbolo já está chegando no primeiro quadro; depois as letras, do A ao N */
-      d.set([q ? (q - 1) * .055 + s * s * .34 : s * s * .26 - .52, rnd() * TAU, .88 + rnd() * .24, lim(1 - (lx - 20) / 1571 + (rnd() - .5) * .16)], i * 4);
+      d.set([q ? (q - 1) * .055 + s * s * .34 : s * s * .26 - .52, rnd() * TAU, (.88 + rnd() * .24) * (q ? miudo / passo : 1), lim(1 - (lx - 20) / 1571 + (rnd() - .5) * .16)], i * 4);
     }
     grao = passo * .68; graoS = ug * Math.sqrt(2690 / N / .866) * .7;
   }
   function ligar(agora) {
-    D = Math.min(devicePixelRatio || 1, placa ? 1.5 : 1); for (const c of [cv, fTr, fCh]) { c.width = Math.round(W * D); c.height = Math.round(Hc * D); }
+    D = Math.min(devicePixelRatio || 1, placa || alto ? 1.5 : 1); for (const c of [cv, fTr, fCh]) { c.width = Math.round(W * D); c.height = Math.round(Hc * D); }
     feitos = []; assentou = chapaPronta = parou = false; B = null; liga = 0;
     if (G) {
       for (const n of ["pos", "nr", "mae", "g"]) G.solta(n);
@@ -289,9 +299,13 @@
       b.setTransform(D, 0, 0, D, 0, 0); b.clearRect(0, 0, W, Hc); b.fillStyle = "#F4F4F1";
       for (const [x, y, r, o] of CEU) { b.globalAlpha = o; b.beginPath(); b.arc(x * W, y * H, r, 0, TAU); b.fill(); }
       b.globalAlpha = 1;
+      if (alto) { /* a marca toma a largura toda: os trilhos passam por trás dela, do nome e do menu */
+        const [sx, sy] = ponto(148.8, 77.5), u = 12.744 * k, tira = (f) => { const c = new Path2D(); c.rect(0, 0, W, Hc); f(c); b.clip(c, "evenodd"); };
+        tira((c) => c.arc(sx, sy, 27 * u, 0, TAU)); tira((c) => c.ellipse(sx, sy, 54 * u, 22 * u, INCL, 0, TAU)); tira((c) => c.rect(caixa.left - 12, caixa.top + 735 * k, caixa.width + 24, 180 * k)); tira((c) => c.rect(0, 0, W, topo.offsetHeight - 8));
+      }
     }
     trilhos.forEach((T, i) => {
-      const meia = pe ? 48 : 112, de = feitos[i] || 0, ate = suave((t + .06 - i * .03) / .5); feitos[i] = Math.max(de, ate); if (ate <= de) return;
+      const meia = T.meia ?? (pe ? 48 : 112), de = feitos[i] || 0, ate = suave((t + .06 - i * .03) / .5); feitos[i] = Math.max(de, ate); if (ate <= de) return;
       for (const l of [T.lado, -T.lado]) {
         const c = l === T.lado, fora = l * T.al * (c ? 1 : 1.1), dentro = l * (meia + (c ? 0 : 30 + ruido(i * 3.7) * 190));
         traco(b, T.x + cx * fora, T.y + cy * fora, T.x + cx * dentro, T.y + cy * dentro, { de, ate, larg: c ? 1.5 : 1.1, alfa: c ? .62 : .34, id: i * 2 + (l > 0 ? 1 : 2), falha: c ? .3 : .4 });
@@ -373,8 +387,8 @@
             const n = 1 - v, a = n * n * n, b = 3 * n * n * v, c = 3 * n * v * v, f = v * v * v;
             x = a * x + b * (x + (cx + raio * 1.5 - x) * .8) + c * (cx + ex * .94 + ey * .342) + f * (cx + ax); y = a * y + b * (y + 200) + c * (cy - ex * .342 + ey * .94) + f * (cy + ay);
           }
-          const z = g0 + (grao - g0) * e; s = (z + (graoS - z) * v) * (1 + .17 * e * Math.sin(hx * .0105 + hy * .006 - t * 1.35 + d[m + 1] * .16)) * d[m + 2];
-        } else { x = cx + pos[j] * u; y = cy + pos[j + 1] * u; s = grava >= 1 ? 0 : graoS * d[m + 2] * (1 + .17 * Math.sin(casa[j] * .0105 + casa[j + 1] * .006 - t * 1.35 + d[m + 1] * .16)); }
+          const z = g0 + (grao - g0) * e; s = (z + (graoS - z) * v) * (1 + .17 * e * Math.sin(hx * .0105 + hy * .006 - t * 1.35 + d[m + 1] * .16)) * (d[m + 2] + (Math.max(.88, d[m + 2]) - d[m + 2]) * v);
+        } else { x = cx + pos[j] * u; y = cy + pos[j + 1] * u; s = grava >= 1 ? 0 : graoS * Math.max(.88, d[m + 2]) * (1 + .17 * Math.sin(casa[j] * .0105 + casa[j + 1] * .006 - t * 1.35 + d[m + 1] * .16)); }
         s = (s + (sB - s) * grava) * k;
       } else {
         let w = (cheio * 1.14 - g[m + 3]) / .14; if (w <= 0) continue; w = w >= 1 ? 1 : w * w * (3 - 2 * w);

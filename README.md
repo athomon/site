@@ -28,6 +28,7 @@ Nenhuma página usa mais os vídeos e imagens do Higgsfield (`assets/media`, `ba
 ## Primeira tela
 A página inicial abre com a marca se formando. Na primeira rolada, uma sequência só toca sozinha, com os mesmos pontos: as letras se recolhem no símbolo, o símbolo cresce e vira gravura em pontilhado, a luz dá a volta, e o texto sobre a Athomon aparece na noite dela. Vem das direções A e B de `direcoes-6/`.
 O código está em `assets/js/entrada.js`; o estilo, no `index.html`. Com placa de vídeo desenha em WebGL; sem ela, direto nos pixels. Com movimento reduzido, a marca formada e a gravura ficam paradas. Sem JavaScript, ficam a logo do arquivo, o menu e o texto.
+No celular em pé, a marca aparece em duas linhas, símbolo em cima e nome embaixo, sem girar nada: `assets/brand/logo-vertical-branco.svg`, com os mesmos traços do horizontal. As medidas dele estão também no `entrada.js`; mudou um, mude o outro.
 Ao mudar o `entrada.js`, troque o `?v=` dele no `index.html`.
 A abertura PROTEGER saiu da página em 19/12/2026; o arquivo continua em `assets/abertura/proteger.svg`.
 

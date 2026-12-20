@@ -34,8 +34,8 @@ html { background: #0D0F12; }
 .palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .palco .chapa { visibility: hidden; }
 .abre { position: relative; height: 100vh; height: 100svh; min-height: 560px; }
-.nome { position: absolute; left: 4vw; right: 4vw; top: 50%; transform: translateY(-50%); }
-.nome img { width: 100%; height: auto; }
+.nome { position: absolute; left: 4vw; right: 4vw; top: 50%; transform: translateY(-50%); aspect-ratio: 1591 / 155; min-height: 0; } /* a proporção fica aqui, e não na imagem: ao girar o aparelho, ela demora a trocar */
+.nome img { display: block; width: 100%; height: auto; }
 .cena .nome img { visibility: hidden; }
 .pe { position: absolute; right: calc(4vw + 92vw * .005); top: calc(50% + 92vw * .0487 + clamp(30px, 5.4vh, 56px)); }
 /* a ação: uma fileira de pontos que se fecha num traço */
@@ -72,9 +72,13 @@ html { background: #0D0F12; }
 html:not(.vt) .page-home main { animation: none; }
 @media (max-width: 760px) {
   .cena:not(.quieta) .entrada { height: 160vh; height: calc(100lvh + 60svh); }
+  .pe { right: 20px; top: auto; bottom: 24px; }
+}
+/* celular em pé: o símbolo em cima, o nome embaixo na largura útil, no meio da tela; nada girado */
+@media (max-width: 760px) and (orientation: portrait) { .nome { left: 20px; right: 20px; aspect-ratio: 1210 / 902; } }
+@media (max-width: 760px) and (orientation: landscape) {
   .nome { left: 16px; right: auto; top: calc(var(--header-h) + 8px); bottom: 24px; transform: none; aspect-ratio: 155 / 1591.4; }
   .nome img { position: absolute; left: 0; bottom: 0; width: calc(100svh - var(--header-h) - 32px); max-width: none; transform: rotate(-90deg); transform-origin: 0 100%; margin-left: calc((100svh - var(--header-h) - 32px) * .0974); }
-  .pe { right: 20px; top: auto; bottom: 24px; }
 }
 </style>
 </head>
@@ -91,7 +95,7 @@ html:not(.vt) .page-home main { animation: none; }
 <section class="entrada dark" aria-label="Athomon">
   <div class="cenario" aria-hidden="true"><div class="palco"><canvas class="trilhos"></canvas><canvas class="chapa"></canvas><canvas class="pontos"></canvas></div></div>
   <div class="abre">
-    <h1 class="nome"><img src="assets/brand/logo-horizontal-branco.svg" width="1591" height="155" alt="ATHOMON"></h1>
+    <h1 class="nome"><picture><source media="(max-width: 760px) and (orientation: portrait)" srcset="assets/brand/logo-vertical-branco.svg" width="1210" height="902"><img src="assets/brand/logo-horizontal-branco.svg" width="1591" height="155" alt="ATHOMON"></picture></h1>
     <div class="pe"><a class="acao" href="fox.html">Conhecer a FOX</a></div>
   </div>
   <div class="fala"><div class="fala-texto">
@@ -156,7 +160,7 @@ html:not(.vt) .page-home main { animation: none; }
 </footer>
 <script src="assets/js/rolagem.js?v=7eab7d55" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
 <script src="assets/js/filme.js?v=5e495ff2" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
-<script src="assets/js/entrada.js?v=eb3492f2" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
+<script src="assets/js/entrada.js?v=01152816" defer onerror="document.documentElement.classList.remove('cena', 'quieta')"></script>
 <script src="assets/js/site.js?v=aea04967" defer></script>
 <script src="assets/js/gravura.js?v=6ebd0c26" defer></script>
 <script src="assets/js/casa-cena.js?v=94d4ef4d" defer></script>
