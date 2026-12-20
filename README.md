@@ -1,6 +1,6 @@
 # Site da Athomon (athomon.com)
 
-HTML, CSS e JS puros. Sem build, sem dependências. Publicável no GitHub Pages como está.
+HTML, CSS e JS puros. Sem build. Uma biblioteca só, guardada no repositório: Lenis 1.3.32 (MIT, `assets/js/lenis-LICENSE.txt`). Publicável no GitHub Pages como está.
 
 ## Páginas
 - index.html: Início (a marca se formando, a FOX, a Info Missões, o registro das entregas)
@@ -15,7 +15,8 @@ HTML, CSS e JS puros. Sem build, sem dependências. Publicável no GitHub Pages 
 - `assets/css/gravura.css`: a linguagem comum (noite com grão, pontos, menu, rodapé), em `<body class="noite">`.
 - `assets/css/fox.css` (FOX) e `assets/css/paginas.css` (as outras, e a home abaixo da primeira tela).
 - `assets/js/gravura.js`: a oficina dos desenhos em pontos. Desenha em WebGL com placa de vídeo e direto nos pixels sem ela, só à vista.
-- `assets/js/filme.js`: as cenas que tocam sozinhas, no tempo delas, quando a seção chega à tela: a primeira tela da home, o caminho do pedido (FOX), os níveis (Política) e as letras (O nome). Nunca trava a rolagem; rolar forte, clicar ou apertar uma tecla leva ao fim; toca uma vez por visita (`sessionStorage`).
+- `assets/js/rolagem.js`: a rolagem. Com mouse, a roda desliza em vez de pular (Lenis); no toque e com movimento reduzido a Lenis nem é carregada. Teclado, barra, âncoras e busca continuam do navegador. Também mede a velocidade, para as cenas saberem se a pessoa está parando ou só passando. Vem antes dos outros scripts.
+- `assets/js/filme.js`: as cenas que tocam sozinhas, no tempo delas, quando a rolagem para em cima da seção: a primeira tela da home, o caminho do pedido (FOX), os níveis (Política) e as letras (O nome). Nunca trava a rolagem; rolar forte, clicar ou apertar uma tecla faz a cena alcançar o fim em 0,28 s; quem passa direto encontra o fim pronto; toca uma vez por visita (`sessionStorage`).
 - As cenas: `fox-cena.js`, `politica-cena.js`, `paginas-cena.js` (Segurança, O nome, Contato, 404) e `casa-cena.js` (home).
 - Com movimento reduzido, os desenhos ficam parados. Sem JavaScript, fica todo o texto.
 - O laranja só aparece na marca da FOX.
