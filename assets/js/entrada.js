@@ -396,9 +396,9 @@
     if (assentou && sy === syAnt && liga === 1 && !filme.tocando && troca === 1 && (vez ^= 1)) return; /* formada e sem nada tocando, a tinta só respira: basta um quadro sim, um não */
     syAnt = sy; if (!assentou) { desenhaTrilhos(t0); assentou = t0 > 1.9; } else if (!chapaPronta) chapa();
     /* qual das duas se vê: a logo ou a gravura. Trocou fora do filme, apaga e acende */
-    const falta = !B && !naCapa(), logo = falta || naCapa(); /* a gravura ainda está sendo feita no Worker: espera sem mostrar nada */
+    const falta = !B && !naCapa() && mostra !== true, logo = falta || (!B && mostra) || naCapa(); /* a gravura ainda está sendo feita no Worker: espera sem mostrar nada */
     if (falta) mostra = null; else if (logo !== mostra) { if (filme.tocando || mostra === null) { troca = filme.tocando || logo ? 1 : .5; mostra = logo; } else if (troca === 1) troca = 0; }
-    if (troca < 1) { troca = Math.min(1, troca + dt / .34); if (troca >= .5) mostra = logo; }
+    if (troca < 1) { troca = Math.min(1, troca + dt / .28); if (troca >= .5) mostra = logo; }
     const brilho = falta ? 0 : Math.abs(troca * 2 - 1); if (cv.o !== brilho) cv.style.opacity = cv.o = brilho;
     const tf = logo && mostra !== false ? 0 : filme.t, p = lim(tf / P1), q = lim((tf - Q0) / (DURA - Q0)), e = estado(p, q); abre.classList.toggle("saiu", mostra === false || falta); topo.classList.toggle("com-marca", falta || (mostra === false && p > .8));
     opaca(fTr, suave((t0 + .2) / .3) * (1 - .4 * suave((t0 - 1) / .7)) * (1 - .6 * p) * (1 - suave(q / .3)) * brilho);

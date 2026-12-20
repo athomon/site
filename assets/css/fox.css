@@ -33,6 +33,7 @@
 .cena .fx-oque, .cena .fx-pedido { position: absolute; inset: 0; }
 .cena :is(.fx-grande, .fx-onde, .fx-pedido h2, .fx-nota, .fx-frase, .fx-falas li) { opacity: 0; transition: opacity .28s linear; }
 .cena .on > :is(.fx-grande, .fx-onde, h2, .fx-nota, .fx-frase), .cena .fx-falas li.on { opacity: 1; }
+.cena :is(.fx-oque, .fx-pedido):not(.on) > :is(.fx-grande, .fx-onde, h2, .fx-nota, .fx-frase) { transition: none; } /* idem */
 .cena .fx-falas li:not(.on) { transition: none; } /* a fala que sai some na hora: duas nunca ficam uma sobre a outra */
 .cena .fx-oque, .cena .fx-pedido { pointer-events: none; }
 .cena .fx-grande { position: absolute; left: var(--lado); top: calc(var(--header-h) + 5vh); width: min(39vw, 620px); }
@@ -87,6 +88,7 @@
 .cena:not(.quieta) .fx-uso > .viva:hover::after { animation-name: consulta-b; }
 .cena:not(.quieta) .fx-uso > .acionar.viva:hover::after { animation-name: acao-vai-b; }
 .cena:not(.quieta) .fx-uso .viva:hover .tipo::before { animation-name: trava-b; }
+.cena .fx-uso > .pressa:not(:hover)::after, .cena .fx-uso > .pressa:not(:hover) .tipo::before { animation-duration: 1ms !important; } /* a página passou depressa: a linha já chega pronta */
 @keyframes consulta { 0% { transform: none; } 48% { transform: translateX(calc(100% - 11px)); } 54% { transform: translateX(calc(100% - 11px)); } 100% { transform: none; } }
 @keyframes consulta-b { 0% { transform: none; } 48% { transform: translateX(calc(100% - 11px)); } 54% { transform: translateX(calc(100% - 11px)); } 100% { transform: none; } }
 @keyframes acao-vai { 0% { transform: none; animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 45% { transform: translateX(73%); } 68% { transform: translateX(73%); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 100% { transform: translateX(calc(100% - 11px)); } }

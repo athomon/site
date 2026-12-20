@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const raiz = document.documentElement, G = window.Gravura; if (!G || !raiz.classList.contains("cena")) return;
-  const { TAU, CX, SX, lim, suave, vai, mistura, semente, malha, palco, chapa, perto, avivar } = G, quieta = raiz.classList.contains("quieta");
+  const { TAU, CX, SX, lim, suave, vai, mistura, semente, malha, palco, chapa, perto, avivar } = G, quieta = raiz.classList.contains("quieta"), R = window.Rolagem;
   const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
   /* a marca da FOX, do arquivo dela (200 x 200): o único laranja da página */
   const FOX = "M96,5.07A8,8 0 0 1 104,5.07L180.21,49.07A8,8 0 0 1 184.21,56L184.21,144A8,8 0 0 1 180.21,150.93L104,194.93A8,8 0 0 1 96,194.93L19.79,150.93A8,8 0 0 1 15.79,144L15.79,56A8,8 0 0 1 19.79,49.07Z M104,194.93L103.25,195.31L102.47,195.61L101.66,195.83L100.84,195.96L100,196L99.16,195.96L98.34,195.83L97.53,195.61L96.75,195.31L96,194.93L56.32,172.02L58.48,98.48L70.72,49.52L82.96,71.28L93.84,44.08L114.24,76.72L145.52,94.4L167.28,110.72L142.8,122.96L114.24,129.76L117.86,186.93Z M114.24,95.76L123.76,89.64L136,93.04L125.12,98.48Z";
@@ -13,10 +13,11 @@
   /* ---------- FOX: a marca chega varrendo o trilho e fica respirando ---------- */
   perto($(".ca-fox"), (sec) => {
     let pinta, W, H; palco($("canvas", sec), {
+      entra: "0px 0px -18% 0px",
       medir(w, h) { W = w; H = h; const pe = innerWidth <= 760, p = pe ? 5 : 8.4, l = Math.min(W, H) * .98, pts = malha(W, H, p, (c) => raposa(c, W / 2, H / 2, l)); pinta = G.varredura(pts, p, semente(3), 1, .42); },
       quadro(P, t) { pinta(P, quieta ? 99 : t); return true; }
     }).catch(perde);
-  }, "0px 0px -18% 0px");
+  });
 
   /* ---------- Info Missões: um cabo de fibra que se abre, com a luz correndo dentro ---------- */
   perto($(".ca-fibra"), (f) => {
@@ -54,10 +55,11 @@
       (add, W, H, rnd) => { const u = lado(W, H) / 200, f = 2.9; for (const [x, y] of G.pontilho(-24, -24, 48, 48, f, (x, y) => x * x + y * y < 23 * 23, rnd)) add(W / 2 + x * u, H / 2 + y * u, f * u * .74, 1); [[48, 15, 3.6], [68, 22.5, 2.6], [89, 30, 2.6]].forEach(([a, b, e]) => { for (const [x, y] of G.pontilho(-a - 5, -b - 5, a * 2 + 10, b * 2 + 10, f, (x, y) => (x / (a + e)) ** 2 + (y / (b + e)) ** 2 < 1 && (x / (a - e)) ** 2 + (y / (b - e)) ** 2 > 1, rnd)) { const X = x * CX - y * SX, Y = x * SX + y * CX; if (X * X + Y * Y > 30 * 30) add(W / 2 + X * u, H / 2 + Y * u, f * u * .7, .95); } }); }
     ] });
     C.pronto.catch(perde);
-    const acende = (n) => { C.vira(n); elos.forEach((a, i) => a.classList.toggle("on", i === n)); };
-    elos.forEach((a, i) => { a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") acende(i); }); a.addEventListener("focus", () => acende(i)); });
+    const acende = (n, em) => { C.vira(n, em); elos.forEach((a, i) => a.classList.toggle("on", i === n)); };
+    let sob = -1; R.aoParar(() => { if (sob >= 0) acende(sob, .3); sob = -1; }); /* foi a página que correu por baixo do mouse: espera ela parar */
+    elos.forEach((a, i) => { a.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; if (R.v) sob = i; else acende(i); }); a.addEventListener("pointerleave", () => { if (sob === i) sob = -1; }); a.addEventListener("focus", () => acende(i)); });
     /* sem mouse, quem escolhe é a rolagem */
-    if (!matchMedia("(hover: hover)").matches || innerWidth <= 760) { let q = -1; const ve = () => { const n = lim(Math.floor((innerHeight * .78 - cv.getBoundingClientRect().top) / (innerHeight * .78) * 4), 0, 3); if (n !== q) acende(q = n); }; addEventListener("scroll", ve, { passive: true }); ve(); } else acende(0);
+    if (!matchMedia("(hover: hover)").matches || innerWidth <= 760) { let q = -1; const ve = () => { if (q >= 0 && R.rapida()) return; const n = lim(Math.floor((innerHeight * .78 - cv.getBoundingClientRect().top) / (innerHeight * .78) * 4), 0, 3); if (n !== q) acende(q = n, .3); }; addEventListener("scroll", ve, { passive: true }); R.aoParar(ve); ve(); } else acende(0);
   });
   avivar(".ca-registro a");
 })();

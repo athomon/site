@@ -66,7 +66,7 @@
         const f = (pe ? 2.7 : 4.6) / u; if (f === fA) return; fA = f; N = nucleo(f, rnd); A = RX.map((r, i) => i < 3 ? anel(r, ACH[i], i ? 2.6 : 4, f, rnd) : Array.from({ length: 120 }, (_, j) => { const a = j / 120 * TAU; return [Math.cos(a) * r, Math.sin(a) * ACH[3], (a / TAU + .25) % 1, 0, 0]; }));
       },
       quadro(P, t) {
-        const [n, e] = nivelEm(filme.t), v = (n + e) * DUR, comecou = filme.t > 0, entra = filme.pronto ? 1 : suave((.75 - sec.getBoundingClientRect().top / H) / .6);
+        const [n, e] = nivelEm(filme.t), v = (n + e) * DUR, comecou = filme.t > 0, entra = 1;
         nomes.forEach((p, i) => p.classList.toggle("on", comecou && (i < n || (i === n && e > .03))));
         /* quanto de cada órbita já fechou, e o tamanho do núcleo */
         const fecha = (i) => i < n ? 1 : i > n ? 0 : i === 3 ? lim((e - .06) / .4) : lim((e - .08) / .54), pronto = suave((e - .64) / .16);
@@ -78,7 +78,9 @@
         }
         /* o tamanho que o núcleo vai ter: um contorno à espera; no nível 4, ele fica vazio */
         const esp = n === 3 ? suave(e / .12) : 1 - pronto; if (esp > 0) for (let j = 0; j < 64; j++) { const a = j / 64 * TAU; P.ponto(C[0] + Math.cos(a) * NUC[n] * u, C[1] + Math.sin(a) * NUC[n] * u, n === 3 ? 2 : 1.7, .55 * esp * entra, 0); }
-        for (let i = 0; i <= n; i++) {
+        /* as órbitas que ainda vão se fechar ficam só no pontilhado: o palco nunca está vazio */
+        for (let i = comecou ? n : 0; i < 4; i++) { const al = .6 * (comecou && i === n ? 1 - lim(e * 5) : 1), m = 70 + i * 26; if (al > 0) for (let j = 0; j < m; j++) { const a = j / m * TAU, x = Math.cos(a) * RX[i], y = Math.sin(a) * ACH[i], X = x * CX - y * SX, Y = x * SX + y * CX; if (X * X + Y * Y > 27 * 27) P.ponto(C[0] + X * u, C[1] + Y * u, pe ? 1.6 : 2, al, 0); } }
+        if (comecou) for (let i = 0; i <= n; i++) {
           const q = fecha(i), vao = n === 3 ? 34 : 27, K = QT[i] || 1, forte = i < n ? .78 : 1;
           for (const [x, y, an, lm] of A[i]) {
             const X = x * CX - y * SX, Y = x * SX + y * CX; if (X * X + Y * Y < vao * vao) continue;

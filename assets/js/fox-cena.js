@@ -8,7 +8,7 @@
 (() => {
   "use strict";
   const raiz = document.documentElement, G = window.Gravura; if (!G || !raiz.classList.contains("cena")) return;
-  const { TAU, INCL, lim, suave, mistura, trecho, semente, ruido, traco, malha, palco } = G, quieta = raiz.classList.contains("quieta");
+  const { TAU, INCL, lim, suave, mistura, trecho, semente, ruido, traco, malha, palco, perto, avivar } = G, R_ = window.Rolagem, quieta = raiz.classList.contains("quieta");
   const FOX = "M96,5.07A8,8 0 0 1 104,5.07L180.21,49.07A8,8 0 0 1 184.21,56L184.21,144A8,8 0 0 1 180.21,150.93L104,194.93A8,8 0 0 1 96,194.93L19.79,150.93A8,8 0 0 1 15.79,144L15.79,56A8,8 0 0 1 19.79,49.07Z M104,194.93L103.25,195.31L102.47,195.61L101.66,195.83L100.84,195.96L100,196L99.16,195.96L98.34,195.83L97.53,195.61L96.75,195.31L96,194.93L56.32,172.02L58.48,98.48L70.72,49.52L82.96,71.28L93.84,44.08L114.24,76.72L145.52,94.4L167.28,110.72L142.8,122.96L114.24,129.76L117.86,186.93Z M114.24,95.76L123.76,89.64L136,93.04L125.12,98.48Z"; /* o arquivo assets/brand/fox-simbolo-laranja.svg, sem mexer */
   const cx = Math.cos(INCL), sx = Math.sin(INCL);
   const vai = (v) => 1 - Math.pow(1 - lim(v), 3);
@@ -25,7 +25,7 @@
     const TEMPOS = [1.5, 2.6, 2.1, 1.2, 1.5], DURA = TEMPOS.reduce((a, b) => a + b, 0);
     const etapaEm = (t) => { let k = 0; while (k < PASSOS && t >= TEMPOS[k]) t -= TEMPOS[k++]; return k + (k < PASSOS ? t / TEMPOS[k] : 0); };
     const rolou = () => Math.max(0, scrollY - sec.offsetTop), inicio = () => INI * H;
-    let W, H, pe, M, S, T, R, hM, esc, rail, marca, sis, nm, ns, passo, geo, slots, L0, nLin, alvo, syAnt = -1, etapa = -9;
+    let W, H, pe, M, S, T, R, hM, esc, rail, marca, sis, nm, ns, passo, geo, slots, L0, nLin, alvo, syAnt = -1, etapa = -9, sv = -1, ancora = null, desce = true;
 
     /* a esfera: deitada na inclinação da marca e virada um pouco para quem olha */
     const PIT = .42, cp = Math.cos(PIT), sp = Math.sin(PIT), luz = [-.62, .34, .7];
@@ -66,7 +66,7 @@
       }
       /* o registro procurado: onde o trilho toca a esfera */
       const X = -.42 * cx, Y = -.42 * sx, z = Math.sqrt(1 - X * X - Y * Y), x1 = X * cx + Y * sx, y1 = -X * sx + Y * cx, Y0 = y1 * cp - z * sp, Z0 = z * cp + y1 * sp; alvo = { lat: -Math.asin(lim(Y0, -1, 1)), lon: Math.atan2(x1, Z0) };
-      sec.style.setProperty("--linha", L0.y + "px"); fundo(); syAnt = -1;
+      sec.style.setProperty("--linha", L0.y + "px"); fundo(); syAnt = -1; if (sv > 0) sv = -1;
     }
 
     /* os traços à mão e as poucas estrelas, atrás de tudo; desenhados uma vez */
@@ -86,17 +86,24 @@
       if (e === 3) { const r = Math.round(mistura(PEDE, SOBRA, lim(u3 / .8))), s = "0:" + r; if (ttl.textContent !== s) ttl.textContent = s; sim.classList.toggle("feito", u3 > .8); }
     }
 
-    let dentro = null, troca = 1, filme, telaPontos = null;
+    let dentro = null, troca = 1, assente = true, filme, telaPontos = null;
     function quadro(P, t, dt) {
       /* antes do caminho, quem manda é a rolagem; no caminho, o filme. Voltar para cima depois de ver apaga e acende, sem repetir */
       const real = quieta ? 0 : rolou(), quer = !quieta && (filme.tocando || (filme.pronto && real > inicio() - H * (dentro ? .12 : .02)));
       if (quer !== dentro) { if (dentro === null || filme.tocando) { dentro = quer; troca = 1; } else if (troca === 1) troca = 0; }
-      if (troca < 1) { troca = Math.min(1, troca + (dt || .016) / .34); if (troca >= .5) dentro = quer; }
+      if (troca < 1) { troca = Math.min(1, troca + (dt || .016) / .28); if (troca >= .5 && dentro !== quer) { dentro = quer; sv = -1; } }
       const cv = telaPontos || (telaPontos = $(".pontos")), brilho = Math.abs(troca * 2 - 1); if (cv.o !== brilho) cv.style.opacity = cv.o = brilho;
-      const sy = dentro ? inicio() + etapaEm(filme.t) * DUR * H : Math.min(real, inicio() - 1); syAnt = real;
+      /* as letras viram a esfera com a rolagem. A cena segue a página de perto, sem trocar de uma vez; e, se a página para com as letras
+         pela metade, ela completa o que falta: "ancora" é o lado para onde foi, até a rolagem passar dele */
+      const cheia = H * .85; if (real !== syAnt && syAnt >= 0) desce = real > syAnt; syAnt = real;
+      if (real <= 1 || real >= cheia) ancora = null; else if (!R_.v && !dentro && (ancora === null || (ancora ? !desce : desce))) ancora = desce ? cheia : real < H * .5 ? 0 : cheia;
+      const livre = ancora === null ? real : ancora ? (desce || real > cheia * .97 || !R_.v ? Math.max(ancora, real) : real) : (!desce || !R_.v ? 0 : real);
+      const meta = dentro ? inicio() + etapaEm(filme.t) * DUR * H : Math.min(livre, inicio() - 1);
+      if (sv < 0 || quieta) sv = meta; else { sv += (meta - sv) * (1 - Math.exp(-(dt || 0) / (filme.correndo ? .03 : .075))); if (Math.abs(meta - sv) < .4) sv = meta; } assente = sv === meta;
+      const sy = sv;
       const e = (k) => lim((sy - passoDe(k)) / (DUR * H)), e1 = e(1), e2 = e(2), e3 = e(3), e4 = e(4), e5 = e(5);
       const p = suave(sy / (H * .85)), et = sy < H * .5 ? -1 : sy < passoDe(1) ? 0 : Math.min(PASSOS, 1 + Math.floor((sy - passoDe(1)) / (DUR * H)));
-      textos(et, e3, e5, sy); if (real > 2 && t < 1.2) api && api.adianta(.04);
+      if (filme.correndo) textos(PASSOS, 1, e5, sy); else textos(et, e3, e5, Math.max(sy, real)); if (real > 2 && t < 1.2) api && api.adianta(.04);
       fTr.style.transform = `translate3d(0, ${-Math.round(Math.min(H * .25, sy * .06))}px, 0)`;
       const fimP = suave(e5 / .5), m = [mistura(mistura(marca.ox, M[0], p), pe ? W - 20 - hM * .44 : S[0], fimP), mistura(mistura(marca.oy, M[1], p), pe ? M[1] - hM * .2 : S[1], fimP)], k = mistura(1, esc, p);
 
@@ -163,13 +170,13 @@
     }
 
     let api = null;
-    filme = window.Filme("pedido", { dura: DURA, comeca: 0, onde: () => [rolou() - inicio(), sec.offsetHeight - roteiro.offsetHeight - inicio()], aoMudar: () => api && api.pedir() });
-    return palco($(".pontos"), { medir, quadro, grande: true, parado: (t) => t > 1.4 && !filme.tocando && troca === 1 && Math.abs(scrollY - sec.offsetTop - syAnt) < .5, aoSair: desiste }).then((r) => { api = r; if (!r) return desiste(); raiz.classList.add("partiu"); filme.arma(); if (document.fonts) document.fonts.ready.then(r.refaz); });
+    filme = window.Filme("pedido", { dura: DURA, comeca: 0, antes: .4, onde: () => [rolou() - inicio(), sec.offsetHeight - roteiro.offsetHeight - inicio()], aoMudar: () => api && api.pedir() });
+    return palco($(".pontos"), { medir, quadro, grande: true, parado: (t) => t > 1.4 && !filme.tocando && troca === 1 && assente && Math.abs(scrollY - sec.offsetTop - syAnt) < .5, aoSair: desiste }).then((r) => { api = r; if (!r) return desiste(); raiz.classList.add("partiu"); filme.arma(); if (document.fonts) document.fonts.ready.then(r.refaz); });
   }
 
   /* ================= 2. Em desenvolvimento ================= */
   function entregas() {
-    const cv = document.querySelector(".fx-fila canvas"); if (!cv) return; const itens = [...document.querySelectorAll(".fx-fila li")]; let W, H, bolas, t0 = -1, fios;
+    const cv = document.querySelector(".fx-fila canvas"); if (!cv) return; const itens = [...document.querySelectorAll(".fx-fila li")]; let W, H, bolas, fios;
     const FEITO = { projeto: 0, construcao: .5, testes: 1 };
     palco(cv, {
       medir(w, h) {
@@ -185,7 +192,7 @@
         fios = []; for (let q = 0; q < bolas.length - 1; q++) { const a = bolas[q], b = bolas[q + 1], d = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / d, uy = (b.y - a.y) / d; for (let s = a.R + 14; s < d - b.R - 12; s += 8) fios.push([a.x + ux * s, a.y + uy * s, q + s / d]); }
       },
       quadro(P, t) {
-        if (t0 < 0) t0 = t; const u = quieta ? 9 : t - t0;
+        const u = quieta ? 9 : t;
         for (const [x, y, q] of fios) P.ponto(x, y, 1.8, .5 * suave((u - q * .16) / .2), 0);
         for (const b of bolas) {
           const v = u - b.q * .14; for (let i = 0; i < b.B.length; i++) { const w = suave((v - i / b.B.length * .45) / .12); if (w) P.ponto(b.x + b.B[i][0], b.y + b.B[i][1], b.ate ? 1.7 : 1.9, w * (b.ate ? .9 : .7), 0); }
@@ -198,7 +205,7 @@
 
   /* ================= 3. Arquitetura ================= */
   function orbitas() {
-    const caixa = document.querySelector(".fx-arq"), cv = caixa && caixa.querySelector("canvas"); if (!cv) return; const itens = [...caixa.querySelectorAll("dl > div")], nucleo = caixa.querySelector(".fx-nucleo"); let W, H, C, orb, t0 = -1, foco = -1, forca = [0, 0, 0, 0, 0], api;
+    const caixa = document.querySelector(".fx-arq"), cv = caixa && caixa.querySelector("canvas"); if (!cv) return; const itens = [...caixa.querySelectorAll("dl > div")], nucleo = caixa.querySelector(".fx-nucleo"); let W, H, C, orb, foco = -1, forca = [0, 0, 0, 0, 0], api;
     const em = (o, a) => { const x = Math.cos(a) * o.rx, y = Math.sin(a) * o.ry; return [C[0] + x * cx - y * sx, C[1] + x * sx + y * cx]; };
     palco(cv, {
       medir(w, h) {
@@ -211,7 +218,7 @@
         });
       },
       quadro(P, t, dt) {
-        if (t0 < 0) t0 = t; const u = quieta ? 9 : t - t0;
+        const u = quieta ? 9 : t;
         orb.forEach((o, i) => {
           forca[i] += ((foco === i ? 1 : 0) - forca[i]) * Math.min(1, (dt || .016) * 9); const f = forca[i], outro = foco >= 0 && foco !== i ? .55 : 1;
           for (let j = 0; j < o.n; j++) { const a = j / o.n * TAU, w = suave((u - i * .07 - j / o.n * .7) / .12); if (!w) continue; const p = em(o, a), fr = .5 + .5 * Math.sin(a); P.ponto(p[0], p[1], (1.5 + fr * .7) * (1 + f * .5), w * (.34 + .4 * fr + f * .5) * outro, 0); }
@@ -225,12 +232,10 @@
   }
 
   /* ---------- As linhas "em produção": o ponto corre quando a linha chega à tela ---------- */
-  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("viva"); io.unobserve(e.target); } }, { rootMargin: "0px 0px -14% 0px" });
-  document.querySelectorAll(".fx-uso > div").forEach((el) => io.observe(el));
+  avivar(".fx-uso > div", "0px 0px -14% 0px");
 
   function desiste() { raiz.classList.remove("cena", "partiu"); }
   pedido().catch((e) => { console.error(e); desiste(); });
   /* o resto da página só é preparado quando se aproxima */
-  const perto = (el, f) => { if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: "30% 0px" }); o.observe(el); };
   perto(document.querySelector(".fx-fila"), entregas); perto(document.querySelector(".fx-arq"), orbitas);
 })();

@@ -27,6 +27,7 @@
 .cena:not(.quieta) .linhas > div::after { opacity: 0; }
 .cena:not(.quieta) .linhas > .viva::after { opacity: 1; animation: corre 1s var(--ease-io) both; }
 .cena:not(.quieta) .linhas > .viva:hover::after { animation-name: corre-b; }
+.cena :is(.linhas > *, .po-nunca dl > *, .ca-registro a).pressa:not(:hover)::after { animation-duration: 1ms !important; } /* a página passou depressa: a linha já chega pronta */
 @keyframes corre { from { transform: none; } }
 @keyframes corre-b { from { transform: none; } }
 
@@ -66,7 +67,7 @@
 .cena .po-niveis .cabe h2 { font-size: clamp(34px, min(3.6vw, 6.4vh), 60px); }
 .cena .po-niveis ol { grid-area: 2 / 1; }
 .po-indice { position: absolute; left: var(--lado); bottom: 8vh; display: grid; gap: clamp(14px, 2.8vh, 28px); }
-.po-indice > div { opacity: 0; transition: opacity .3s linear; }
+.po-indice > div { opacity: .4; transition: opacity .3s linear; }
 .po-indice > .on { opacity: 1; }
 .po-indice b { display: block; font: 400 clamp(20px, min(1.85vw, 3.6vh), 32px)/1.15 var(--sans); letter-spacing: -.02em; white-space: nowrap; }
 .po-niveis .po-indice .selo { margin-top: 5px; opacity: 0; transition: opacity .25s linear; }

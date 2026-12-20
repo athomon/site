@@ -3,7 +3,7 @@
    Dois modos de desenho: WebGL com placa de vídeo, pixels sem ela. A cena é a mesma nos dois. */
 (() => {
   "use strict";
-  const TAU = Math.PI * 2, INCL = -20 * Math.PI / 180, raiz = document.documentElement;
+  const TAU = Math.PI * 2, INCL = -20 * Math.PI / 180, raiz = document.documentElement, R = window.Rolagem;
   const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const suave = (v) => { v = lim(v); return v * v * (3 - 2 * v); };
   const mistura = (a, b, t) => a + (b - a) * t;
@@ -73,7 +73,7 @@
   }
   /* quem fala primeiro com a placa é um Worker: o primeiro desenho pode levar um quarto de segundo, e na página isso prenderia a rolagem.
      Se a placa não responde em 450 ms, segue sem ela; se responde, o ensaio tem mais 600 ms, e depois disso a página a usa de qualquer jeito */
-  const sondar = () => new Promise((r) => {
+  let sonda; const sondar = () => sonda || (sonda = new Promise((r) => {
     if (!window.OffscreenCanvas || !window.Worker) return r("talvez");
     let w, url, x; const fim = (v) => { clearTimeout(x); if (w) w.terminate(); URL.revokeObjectURL(url); r(v); };
     try {
@@ -81,7 +81,7 @@
       w = new Worker(url); x = setTimeout(fim, 450, false); w.onerror = () => fim("talvez");
       w.onmessage = (e) => { if (e.data !== true) return fim(e.data); clearTimeout(x); x = setTimeout(fim, 600, true); };
     } catch (e) { fim("talvez"); }
-  });
+  }));
   function comPlaca(cv) {
     const gl = cv.getContext("webgl", ATRIB); if (!gl || !deVerdade(gl)) return null;
     const pr = programa(gl, VS, FS); if (!pr) return null;
@@ -123,9 +123,12 @@
   }
 
   /* o palco: um canvas que se mede, desenha só à vista e para quando nada muda.
-     medir(w, h) prepara; quadro(P, t, dt) desenha e devolve true se ainda há o que mover; parado(t) diz que só resta a respiração */
-  async function palco(cv, { medir, quadro, parado, grande = false, aoSair }) {
-    let P = null, W = 0, H = 0, D = 1, ped = 0, t = 0, ant = 0, vez = 0, vista = false, quieta = raiz.classList.contains("quieta");
+     medir(w, h) prepara; quadro(P, t, dt) desenha e devolve true se ainda há o que mover; parado(t) diz que só resta a respiração.
+     Cada desenho é montado antes de ser visto e espera já pronto. Chegou-se devagar, ele se forma à vista, a partir de t = 0 (entra: a margem em
+     que isso começa); passou-se depressa, ele entra na tela pronto, e o que estiver pela metade se completa em menos de 0,3 s */
+  const FEITO = 2.8;
+  async function palco(cv, { medir, quadro, parado, grande = false, entra = "0px", aoSair }) {
+    let estreou = false, parte = false, corre = false, P = null, W = 0, H = 0, D = 1, ped = 0, t = 0, ant = 0, vez = 0, vista = false, quieta = raiz.classList.contains("quieta");
     if (grande && await sondar()) { P = comPlaca(cv); if (!P && !cv.getContext("2d")) { const novo = cv.cloneNode(); cv.replaceWith(novo); cv = novo; } }
     if (!P) P = semPlaca(cv);
     function mede() {
@@ -134,11 +137,17 @@
     }
     const pedir = () => { if (!ped && vista && !document.hidden) { if (!ant) ant = performance.now(); ped = requestAnimationFrame(passo); } };
     function passo(agora) {
-      ped = 0; const dt = lim((agora - ant) / 1000, 0, .1); ant = agora; t += dt; if (quieta) t = 99;
+      ped = 0; let dt = lim((agora - ant) / 1000, 0, .1); ant = agora;
+      if (t < FEITO && R.rapida()) parte = corre = true; if (t >= FEITO) corre = false; if (corre) dt *= 10; if (parte) t += dt; if (quieta) t = 99;
       if (parado && parado(t) && (vez ^= 1)) return pedir(); /* nada andou: a tinta só respira, e um quadro sim, um não, basta */
       P.limpa(); const segue = quadro(P, t, dt); P.mostra(); if (segue && !quieta) pedir(); else ant = 0;
     }
+    const pinta = () => { P.limpa(); quadro(P, t, 0); P.mostra(); };
     if (!mede()) return null;
+    if (!quieta) { const r = cv.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0 && !R.rapida()) estreou = true; else { t = FEITO; pinta(); } }
+    /* a estreia: perto de aparecer, devagar, o desenho volta ao começo; depressa, fica como está */
+    const estreia = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; estreia.disconnect(); if (estreou || quieta) return; estreou = true; if (R.rapida()) parte = true; else { t = 0; pinta(); } }, { rootMargin: "14% 0px" }); estreia.observe(cv);
+    const largada = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { largada.disconnect(); parte = true; } }, { rootMargin: entra }); largada.observe(cv);
     addEventListener("scroll", pedir, { passive: true });
     document.addEventListener("visibilitychange", () => { ant = 0; pedir(); });
     new IntersectionObserver((es) => { vista = es[es.length - 1].isIntersecting; ant = 0; pedir(); }).observe(cv);
@@ -174,7 +183,7 @@
   /* uma chapa só, que se redesenha: os mesmos pontos passam de uma forma para outra.
      formas[k](add, W, H, rnd) põe pontos com add(x, y, tamanho, opacidade, cor); vivas[k](P, t, u, W, H), se houver, desenha por cima o que se mexe */
   function chapa(cv, { formas, vivas = [], grande = false, dura = .85 }) {
-    let F, N = 0, at, de, atraso, k = 0, u = 1, tk = 0, api, WW, HH, nasceu = false;
+    let F, N = 0, at, de, atraso, k = 0, u = 1, tk = 0, api, WW, HH, nasceu = false, nasce = false, passa = dura;
     const vale = (i, j, w) => { const e = suave((w - atraso[i] * .38) / .62), b = F[k], c = 4 * e * (1 - e); at[j] = de[j] + (b[j] - de[j]) * e + c * 22 * CX; at[j + 1] = de[j + 1] + (b[j + 1] - de[j + 1]) * e + c * 70 * (atraso[i] - .5); at[j + 2] = de[j + 2] + (b[j + 2] - de[j + 2]) * e; at[j + 3] = de[j + 3] + (b[j + 3] - de[j + 3]) * e; };
     const pronto = palco(cv, {
       grande,
@@ -182,24 +191,31 @@
         WW = W; HH = H; const rnd = semente(20261219), L = formas.map((f) => { const l = [], mix = semente(5); f((x, y, s, a = 1, c = 0) => l.push([x, y, s, a, c]), W, H, semente(77)); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(mix() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; });
         N = Math.max(...L.map((l) => l.length)); F = L.map((l) => { const v = new Float32Array(N * 5); for (let i = 0; i < N; i++) { const o = l[i % l.length]; v.set(i < l.length ? o : [o[0], o[1], 0, o[3], o[4]], i * 5); } return v; });
         atraso = Float32Array.from({ length: N }, rnd); at = F[k].slice(); de = F[k].slice(); u = 1;
-        if (!nasceu) { nasceu = true; for (let i = 0; i < N; i++) { const d = 120 + rnd() * 300; de[i * 5] -= CX * d; de[i * 5 + 1] -= SX * d; de[i * 5 + 2] *= .6; de[i * 5 + 3] = 0; } u = .12; }
+        if (!nasceu) { nasceu = true; for (let i = 0; i < N; i++) { const d = 120 + rnd() * 300; de[i * 5] -= CX * d; de[i * 5 + 1] -= SX * d; de[i * 5 + 2] *= .6; de[i * 5 + 3] = 0; } nasce = true; u = .12; } else nasce = false;
       },
       quadro(P, t, dt) {
-        u = raiz.classList.contains("quieta") ? 1 : Math.min(1, u + (dt || .016) / dura); tk += dt; const cor = F[k];
+        u = raiz.classList.contains("quieta") ? 1 : nasce ? Math.min(1, .12 + t / dura) : Math.min(1, u + dt / passa); tk += dt; const cor = F[k];
         for (let i = 0, j = 0; i < N; i++, j += 5) { if (u < 1 || at[j + 2] !== cor[j + 2]) vale(i, j, u); if (at[j + 2] > .2) P.ponto(at[j], at[j + 1], at[j + 2] * (1 + .12 * Math.sin(at[j] * .012 + at[j + 1] * .007 - t * 1.3)), at[j + 3], u > .5 ? cor[j + 4] : 0); }
         if (vivas[k]) vivas[k](P, tk, lim((u - .55) / .45), WW, HH);
         return true;
       },
       parado: () => u >= 1 && !vivas[k]
     }).then((r) => (api = r));
-    return { pronto, vira(n) { if (n === k || !F) return k = n; de.set(at); k = n; u = 0; tk = 0; if (api) api.pedir(); },
+    return { pronto, vira(n, em = dura) { if (n === k || !F) return k = n; de.set(at); nasce = false; k = n; u = 0; tk = 0; passa = em; if (api) api.pedir(); },
       /* vai direto, sem a passagem; antes de a chapa existir, ela já nasce nessa forma */
-      salta(n) { k = n; u = 1; nasceu = true; if (F) { at.set(F[n]); de.set(F[n]); if (api) api.pedir(); } } };
+      salta(n) { k = n; u = 1; nasceu = true; nasce = false; if (F) { at.set(F[n]); de.set(F[n]); if (api) api.pedir(); } } };
   }
-  /* as cenas abaixo da primeira tela só são preparadas quando se aproximam */
-  function perto(el, f, folga = "30% 0px") { if (!el) return; const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); f(el); } }, { rootMargin: folga }); o.observe(el); }
-  /* dá a classe "viva" a cada linha quando ela chega à tela */
-  function avivar(sel) { const o = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("viva"); o.unobserve(e.target); } }, { rootMargin: "0px 0px -12% 0px" }); document.querySelectorAll(sel).forEach((el) => o.observe(el)); }
+  /* as cenas abaixo da primeira tela são preparadas nas folgas, uma por vez, assim que a pessoa mexe na página; ou antes, se já estiverem perto */
+  const fila = [], folgar = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 250 }) : (f) => setTimeout(f, 40); let acordou = false;
+  const proxima = () => { const f = fila.shift(); if (f) { f(); folgar(proxima); } };
+  const acorda = () => { if (acordou) return; acordou = true; for (const e of GESTOS) removeEventListener(e, acorda, true); folgar(proxima); }, GESTOS = ["pointermove", "pointerdown", "wheel", "touchstart", "keydown", "scroll"];
+  for (const e of GESTOS) addEventListener(e, acorda, { passive: true, capture: true });
+  function perto(el, f, folga = "60% 0px") {
+    if (!el) return; let feito = false; const faz = () => { if (feito) return; feito = true; o.disconnect(); f(el); };
+    const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) faz(); }, { rootMargin: folga }); o.observe(el); fila.push(faz); if (acordou) folgar(proxima);
+  }
+  /* dá a classe "viva" a cada linha quando ela chega à tela; com a página passando depressa, a linha já chega pronta ("pressa") */
+  function avivar(sel, baixo = "0px 0px -12% 0px") { const o = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { if (R.rapida()) e.target.classList.add("pressa"); e.target.classList.add("viva"); o.unobserve(e.target); } }, { rootMargin: baixo }); document.querySelectorAll(sel).forEach((el) => o.observe(el)); }
   function fundo(cv, W, H, n, s = 88) { /* os traços à mão e as poucas estrelas */
     const D = Math.min(devicePixelRatio || 1, 1.5), b = cv.getContext("2d"), r = semente(s); cv.width = Math.round(W * D); cv.height = Math.round(H * D); b.setTransform(D, 0, 0, D, 0, 0); b.fillStyle = "#F4F4F1";
     for (let i = 0; i < 9; i++) { b.globalAlpha = .4 + r() * .35; b.beginPath(); b.arc(r() * W, r() * H, .9 + r() * .8, 0, TAU); b.fill(); }

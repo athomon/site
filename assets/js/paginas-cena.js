@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const raiz = document.documentElement, G = window.Gravura; if (!G || !raiz.classList.contains("cena")) return;
-  const { TAU, CX, SX, lim, suave, vai, mistura, semente, ruido, malha, palco, chapa, perto, avivar, fundo } = G, quieta = raiz.classList.contains("quieta");
+  const { TAU, CX, SX, lim, suave, vai, mistura, semente, ruido, malha, palco, chapa, perto, avivar, fundo } = G, quieta = raiz.classList.contains("quieta"), R = window.Rolagem;
   const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)], desiste = (e) => { if (e) console.error(e); raiz.classList.remove("cena"); };
   const letra = document.fonts ? document.fonts.load('500 100px "Jost"', "ATHOMN@40").catch(() => {}) : Promise.resolve();
   /* o símbolo da marca, com as medidas do arquivo: núcleo 22, vão 27, anel 46 x 14 com traço 8, 20 graus */
@@ -65,11 +65,12 @@
       vivas[5] = (P, t, u, W, H) => { const R = m(W, H) * .86, p = R / 8, f = quieta ? .45 : (t * .5) % 1; for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) { const d = Math.hypot(i - 2, j + 1); if (d < .5) continue; const k = Math.max(0, 1 - Math.abs(d - f * 13) / 1.5) * (1 - f * .6); if (k > .02) P.ponto(W / 2 + i * p, H / 2 + j * p, p * mistura(.17, .62, k), u * k, 0); } };
       const C = chapa(cv, { formas, vivas }); C.pronto.catch(() => sec.classList.add("sem-chapa"));
       let qual = -1; const ve = () => {
+        if (qual >= 0 && R.rapida()) return; /* passando depressa, o desenho fica inteiro como está; assim que a página acalma, vira o do texto da vez */
         const pe = innerWidth <= 760 && !quieta, r = sec.getBoundingClientRect(); let n = 0;
         if (pe) n = lim(Math.floor(-r.top / (r.height - innerHeight + 1) * itens.length), 0, itens.length - 1); else { let d = 1e9; itens.forEach((a, i) => { const q = a.getBoundingClientRect(), z = Math.abs(q.top + q.height * .4 - innerHeight * .5); if (z < d) { d = z; n = i; } }); }
-        if (n === qual) return; qual = n; itens.forEach((a, i) => a.classList.toggle("on", i === n)); C.vira(n);
+        if (n === qual) return; qual = n; itens.forEach((a, i) => a.classList.toggle("on", i === n)); C.vira(n, .3);
       };
-      addEventListener("scroll", ve, { passive: true }); addEventListener("resize", ve); ve();
+      addEventListener("scroll", ve, { passive: true }); R.aoParar(ve); addEventListener("resize", ve); ve();
     }, "60% 0px");
   }
 
@@ -113,8 +114,8 @@
       };
       const C = chapa($("canvas", hist), { grande: true, formas: [0, 1, 2, 3].map(forma), dura: 1.1 }); /* o filme: o nome inteiro, ATOM, HOMO, e o O que vira o núcleo; em que segundo cada um entra */
       const VEZ = [0, 1, 2.8, 4.6], DURA = 6, preso = $(".preso", hist); let qual = -1;
-      const mostra = (n, direto) => { if (n === qual) return; qual = n; leg.forEach((l, i) => l.classList.toggle("on", i === n)); if (direto) C.salta(n); else if (n) C.vira(n); };
-      const filme = window.Filme("o-nome", { dura: DURA, onde: () => [-hist.getBoundingClientRect().top, hist.offsetHeight - preso.offsetHeight], aoMudar: (t) => mostra(filme.pronto ? 3 : VEZ.filter((v) => t >= v).length - 1, filme.pronto) });
+      const mostra = (n, direto) => { if (n === qual) return; qual = n; leg.forEach((l, i) => l.classList.toggle("on", i === n)); if (direto) C.salta(n); else if (n) C.vira(n, filme.correndo ? .28 : 1.1); };
+      const filme = window.Filme("o-nome", { dura: DURA, onde: () => [-hist.getBoundingClientRect().top, hist.offsetHeight - preso.offsetHeight], aoMudar: (t) => mostra(filme.pronto || filme.correndo ? 3 : VEZ.filter((v) => t >= v).length - 1, filme.pronto) });
       if (filme.pronto) mostra(3, true); else mostra(0);
       C.pronto.then(() => filme.arma()).catch(desiste);
     }, "60% 0px");
@@ -146,7 +147,7 @@
     const arroba = (add, W, H) => { const f = Math.min(W * 1.02, H * .96); lista(add, malha(W, H, p(), (c) => { c.font = `500 ${f}px "Jost"`; c.textAlign = "center"; c.textBaseline = "alphabetic"; const m = c.measureText("@"); c.fillText("@", W / 2, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); }), p() * .72); };
     const marca = (add, W, H) => lista(add, malha(W, H, p(), (c) => simbolo(c, W / 2, H / 2, Math.min(W / 94, H / 52))), p() * .72);
     const C = chapa($("canvas", ct), { formas: [arroba, marca], dura: 1.15 }); C.pronto.catch(desiste); if (quieta) return;
-    let vira = setTimeout(() => C.vira(1), 2200); const volta = (n) => () => { clearTimeout(vira); C.vira(n); if (!n) vira = setTimeout(() => C.vira(1), 2600); };
+    let vira = setTimeout(() => C.vira(1), 2200); const volta = (n) => (e) => { if (e.type === "pointerenter" && R.v) return; clearTimeout(vira); C.vira(n); if (!n) vira = setTimeout(() => C.vira(1), 2600); };
     for (const e of $$("a, button", ct)) { e.addEventListener("pointerenter", volta(0)); e.addEventListener("focus", volta(0)); }
   });
 
@@ -161,7 +162,7 @@
       for (let i = 0; i < 90; i++) { const a = i / 90 * TAU; add(x0 + l4 + l0 / 2 + Math.cos(a) * l0 * .41, base - f * .35 + Math.sin(a) * f * .362, foi ? 2.6 : 0, .8); }
     };
     const C = chapa($("canvas", er), { grande: true, formas: [forma(false), forma(true)], dura: 1.3 }); C.pronto.catch(desiste); if (quieta) return C.vira(1);
-    setTimeout(() => C.vira(1), 1300); const a = $("a", er); for (const [e, n] of [["pointerenter", 0], ["focus", 0], ["pointerleave", 1], ["blur", 1]]) a.addEventListener(e, () => C.vira(n));
+    setTimeout(() => C.vira(1), 1300); const a = $("a", er); for (const [e, n] of [["pointerenter", 0], ["focus", 0], ["pointerleave", 1], ["blur", 1]]) a.addEventListener(e, () => { if (!R.v || e[0] !== "p") C.vira(n); });
   });
   avivar(".linhas > div");
 })();
